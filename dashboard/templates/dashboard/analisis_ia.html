@@ -1,0 +1,2537 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}TrainingAI | Análisis inteligente{% endblock %}
+{% block encabezado %}Análisis inteligente de capacitación{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --ia-primary: #3F7183;
+        --ia-secondary: #438D7D;
+        --ia-purple: #8879B2;
+        --ia-teal: #59B7AC;
+        --ia-dark: #2F4052;
+        --ia-text: #182633;
+        --ia-muted: #718096;
+        --ia-bg: #F4F7F8;
+        --ia-border: #E4EAED;
+        --ia-red: #A8444B;
+        --ia-white: #FFFFFF;
+    }
+
+    .ia-container {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        padding-bottom: 35px;
+        color: var(--ia-text);
+    }
+
+    .ia-intro {
+        position: relative;
+        overflow: hidden;
+        padding: 32px;
+        border-radius: 20px;
+        background: linear-gradient(120deg, #2F5368, #3F7183 65%, #438D7D);
+        color: white;
+        box-shadow: 0 8px 24px rgba(47, 64, 82, .12);
+    }
+
+    .ia-intro::after {
+        content: "";
+        position: absolute;
+        width: 230px;
+        height: 230px;
+        right: -65px;
+        top: -100px;
+        border: 35px solid rgba(255,255,255,.08);
+        border-radius: 50%;
+    }
+
+    .ia-intro-content {
+        position: relative;
+        z-index: 1;
+        max-width: 760px;
+    }
+
+    .ia-eyebrow {
+        display: inline-block;
+        padding: 6px 12px;
+        margin-bottom: 14px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.15);
+        color: #EAF7F5;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+    }
+
+    .ia-intro h2 {
+        margin: 0 0 12px;
+        font-size: clamp(23px, 3vw, 30px);
+        line-height: 1.25;
+        font-weight: 750;
+    }
+
+    .ia-intro p {
+        max-width: 680px;
+        margin: 0;
+        color: rgba(255,255,255,.88);
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .ia-section {
+        padding: 27px;
+        background: var(--ia-white);
+        border: 1px solid var(--ia-border);
+        border-radius: 18px;
+        box-shadow: 0 4px 16px rgba(30, 50, 65, .045);
+    }
+
+    .ia-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 24px;
+    }
+
+    .ia-section-title {
+        margin: 0 0 7px;
+        color: var(--ia-dark);
+        font-size: 19px;
+        font-weight: 750;
+    }
+
+    .ia-section-description {
+        margin: 0;
+        color: var(--ia-muted);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .ia-section-tag {
+        flex-shrink: 0;
+        padding: 7px 12px;
+        border-radius: 20px;
+        background: #EAF3F5;
+        color: var(--ia-primary);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .ia-section-tag.green {
+        background: #E8F5F0;
+        color: var(--ia-secondary);
+    }
+
+    .ia-section-tag.purple {
+        background: #F0EDFA;
+        color: var(--ia-purple);
+    }
+
+    .ia-metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .ia-metric-card {
+        position: relative;
+        min-width: 0;
+        padding: 21px;
+        border: 1px solid var(--ia-border);
+        border-radius: 15px;
+        background: #FFFFFF;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .ia-metric-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(30,50,65,.07);
+    }
+
+    .ia-metric-label {
+        margin-bottom: 12px;
+        color: var(--ia-muted);
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .ia-metric-value {
+        margin-bottom: 8px;
+        color: var(--ia-dark);
+        font-size: 29px;
+        font-weight: 800;
+        line-height: 1.1;
+        overflow-wrap: anywhere;
+    }
+
+    .ia-metric-description {
+        color: var(--ia-muted);
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .ia-metric-card.blue {
+        border-top: 4px solid var(--ia-primary);
+    }
+
+    .ia-metric-card.green {
+        border-top: 4px solid var(--ia-secondary);
+    }
+
+    .ia-metric-card.red {
+        border-top: 4px solid var(--ia-red);
+    }
+
+    .ia-metric-card.purple {
+        border-top: 4px solid var(--ia-purple);
+    }
+
+    .ia-metric-card.teal {
+        border-top: 4px solid var(--ia-teal);
+    }
+
+    .ia-two-columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+        align-items: stretch;
+    }
+
+    .ia-panel {
+        min-width: 0;
+        padding: 22px;
+        border: 1px solid var(--ia-border);
+        border-radius: 15px;
+        background: #FFFFFF;
+    }
+
+    .ia-panel h4 {
+        margin: 0 0 7px;
+        color: var(--ia-dark);
+        font-size: 15px;
+        font-weight: 750;
+    }
+
+    .ia-panel-description {
+        margin: 0 0 18px;
+        color: var(--ia-muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .ia-chart-container {
+        position: relative;
+        width: 100%;
+        height: 280px;
+    }
+
+    .ia-chart-container.small {
+        height: 245px;
+    }
+
+    .ia-chart-container canvas {
+        max-width: 100%;
+    }
+
+    .ia-info-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-top: 20px;
+        padding: 15px 17px;
+        border-radius: 12px;
+        background: #F0F6F7;
+        color: #49616D;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .ia-info-note.warning {
+        background: #FFF7E9;
+        color: #805D25;
+    }
+
+    .ia-info-note strong {
+        color: inherit;
+    }
+
+    .ia-model-heading {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .ia-model-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 45px;
+        height: 45px;
+        border-radius: 13px;
+        background: #EAF3F5;
+        color: var(--ia-primary);
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .ia-model-icon.purple {
+        background: #F0EDFA;
+        color: var(--ia-purple);
+    }
+
+    .ia-model-icon.green {
+        background: #E8F5F0;
+        color: var(--ia-secondary);
+    }
+
+    .ia-model-heading h3 {
+        margin: 0 0 5px;
+        color: var(--ia-dark);
+        font-size: 18px;
+        font-weight: 750;
+    }
+
+    .ia-model-heading p {
+        margin: 0;
+        color: var(--ia-muted);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .ia-model-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 24px;
+    }
+
+    .ia-model-metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .ia-model-metric {
+        padding: 17px;
+        border-radius: 13px;
+        background: #F6F8F9;
+        text-align: center;
+    }
+
+    .ia-model-metric strong {
+        display: block;
+        margin-bottom: 7px;
+        color: var(--ia-dark);
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    .ia-model-metric span {
+        display: block;
+        color: var(--ia-muted);
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .ia-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--ia-border);
+        border-radius: 12px;
+    }
+
+    .ia-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    .ia-table th {
+        padding: 14px 15px;
+        background: #F4F7F8;
+        color: #536575;
+        font-size: 11px;
+        font-weight: 750;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .ia-table td {
+        padding: 14px 15px;
+        border-top: 1px solid var(--ia-border);
+        color: #445565;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .ia-table tbody tr:hover {
+        background: #F8FAFB;
+    }
+
+    .ia-status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .ia-status.high {
+        background: #FCEBEC;
+        color: var(--ia-red);
+    }
+
+    .ia-status.low {
+        background: #E8F5F0;
+        color: var(--ia-secondary);
+    }
+
+    .ia-matrix {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        max-width: 330px;
+        margin: 15px auto;
+    }
+
+    .ia-matrix-cell {
+        padding: 19px 12px;
+        border-radius: 11px;
+        background: #E8F5F0;
+        text-align: center;
+    }
+
+    .ia-matrix-cell.error {
+        background: #FCEBEC;
+    }
+
+    .ia-matrix-cell strong {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--ia-dark);
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .ia-matrix-cell span {
+        color: #586978;
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    .ia-matrix-legend {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 12px;
+        color: var(--ia-muted);
+        font-size: 11px;
+    }
+
+    .ia-legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .ia-legend-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--ia-secondary);
+    }
+
+    .ia-legend-dot.red {
+        background: var(--ia-red);
+    }
+
+    .ia-profile-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 23px;
+    }
+
+    .ia-profile-card {
+        padding: 20px;
+        border: 1px solid var(--ia-border);
+        border-radius: 14px;
+        background: #FFFFFF;
+    }
+
+    .ia-profile-card h4 {
+        margin: 0 0 13px;
+        color: var(--ia-dark);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .ia-profile-number {
+        margin-bottom: 5px;
+        color: var(--ia-dark);
+        font-size: 27px;
+        font-weight: 800;
+    }
+
+    .ia-profile-percent {
+        margin-bottom: 14px;
+        color: var(--ia-muted);
+        font-size: 12px;
+    }
+
+    .ia-progress {
+        width: 100%;
+        min-width: 75px;
+        height: 7px;
+        overflow: hidden;
+        border-radius: 20px;
+        background: #E9EEF0;
+    }
+
+    .ia-progress-bar {
+        height: 100%;
+        border-radius: 20px;
+        background: var(--ia-secondary);
+    }
+
+    .ia-profile-card .ia-progress {
+        margin-bottom: 15px;
+    }
+
+    .ia-profile-detail {
+        padding-top: 12px;
+        border-top: 1px solid var(--ia-border);
+        color: var(--ia-muted);
+        font-size: 11px;
+        line-height: 1.8;
+    }
+
+    .ia-profile-detail strong {
+        color: var(--ia-dark);
+    }
+
+    .ia-recommendations {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .ia-recommendation {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 18px;
+        border: 1px solid var(--ia-border);
+        border-radius: 13px;
+        background: #FFFFFF;
+    }
+
+    .ia-recommendation-number {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: #EAF3F5;
+        color: var(--ia-primary);
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .ia-recommendation h4 {
+        margin: 2px 0 6px;
+        color: var(--ia-dark);
+        font-size: 13px;
+        font-weight: 750;
+    }
+
+    .ia-recommendation p {
+        margin: 0;
+        color: var(--ia-muted);
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .ia-department-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .ia-department-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .ia-department-controls select {
+        flex: 1 1 220px;
+        min-width: 0;
+        padding: 11px 13px;
+        border: 1px solid var(--ia-border);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--ia-text);
+        font: inherit;
+    }
+
+    .ia-department-submit,
+    .ia-department-pagination a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 15px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--ia-primary);
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .ia-department-clear {
+        color: var(--ia-primary);
+        font-weight: 600;
+        text-decoration: none;
+        padding: 8px;
+    }
+
+    .ia-department-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 15px;
+        color: var(--ia-muted);
+        font-size: .9rem;
+    }
+
+    .ia-department-pagination-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .ia-department-pagination .disabled {
+        padding: 10px 15px;
+        border-radius: 9px;
+        background: #eef2f4;
+        color: #9aa7ad;
+    }
+
+    .ia-department-pagination a:hover,
+    .ia-department-submit:hover {
+        filter: brightness(.94);
+    }
+
+    .ia-department-filter {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 20px;
+    }
+
+    .ia-department-filter label {
+        color: var(--ia-dark);
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .ia-department-filter select {
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 12px;
+        border: 1px solid var(--ia-border);
+        border-radius: 9px;
+        background: #FFFFFF;
+        color: var(--ia-text);
+        font: inherit;
+        font-size: 12px;
+        outline: none;
+    }
+
+    .ia-department-filter select:focus {
+        border-color: var(--ia-primary);
+        box-shadow: 0 0 0 3px rgba(63, 113, 131, .12);
+    }
+
+    .ia-department-summary {
+        color: var(--ia-muted);
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .ia-department-table-wrapper {
+        margin-top: 13px;
+        max-height: 360px;
+        overflow: auto;
+    }
+
+    .ia-department-table {
+        min-width: 420px;
+    }
+
+    .ia-department-table th,
+    .ia-department-table td {
+        padding: 11px 12px;
+    }
+
+    .ia-department-empty {
+        color: var(--ia-muted) !important;
+        text-align: center;
+        padding: 22px !important;
+    }
+
+    .ia-department-pagination button {
+        padding: 8px 12px;
+        border: 1px solid var(--ia-border);
+        border-radius: 8px;
+        background: #FFFFFF;
+        color: var(--ia-primary);
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .ia-department-pagination button:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+    .ia-error {
+        padding: 17px 19px;
+        border: 1px solid #F2D2D4;
+        border-radius: 12px;
+        background: #FFF1F1;
+        color: #923B42;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .ia-empty {
+        padding: 30px 18px;
+        border: 1px dashed var(--ia-border);
+        border-radius: 12px;
+        color: var(--ia-muted);
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .ia-footer-note {
+        padding: 17px 20px;
+        border-radius: 13px;
+        background: #F0F6F7;
+        color: #607481;
+        font-size: 11px;
+        line-height: 1.8;
+    }
+
+    /* =============================================
+       EVALUACIÓN DE SEGUIMIENTO
+    ============================================= */
+
+    .ia-logic-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .ia-logic-card {
+        padding: 19px;
+        border: 1px solid var(--ia-border);
+        border-radius: 14px;
+        background: #FFFFFF;
+    }
+
+    .ia-logic-card.active {
+        border-color: #E9C6C8;
+        background: #FFF8F8;
+    }
+
+    .ia-logic-card.inactive {
+        background: #F8FAFB;
+    }
+
+    .ia-logic-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .ia-logic-card h4 {
+        margin: 0;
+        color: var(--ia-dark);
+        font-size: 13px;
+        font-weight: 750;
+    }
+
+    .ia-logic-indicator {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: #E8F5F0;
+        color: var(--ia-secondary);
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .ia-logic-indicator.active {
+        background: #FCEBEC;
+        color: var(--ia-red);
+    }
+
+    .ia-logic-card p {
+        margin: 0;
+        color: var(--ia-muted);
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .ia-logic-result {
+        margin-top: 20px;
+        padding: 20px;
+        border: 1px solid var(--ia-border);
+        border-radius: 14px;
+        background: #F6F8F9;
+    }
+
+    .ia-logic-result.warning {
+        border-color: #F0D8B2;
+        background: #FFF9EF;
+    }
+
+    .ia-logic-result h4 {
+        margin: 0 0 8px;
+        color: var(--ia-dark);
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .ia-logic-result p {
+        margin: 0;
+        color: #596B78;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .ia-logic-recommendation {
+        margin-top: 15px;
+        padding: 17px;
+        border-radius: 12px;
+        background: #EAF3F5;
+        color: #49616D;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .ia-logic-recommendation strong {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--ia-dark);
+    }
+
+    @media (max-width: 1100px) {
+        .ia-metrics-grid,
+        .ia-model-metrics {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ia-profile-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 760px) {
+        .ia-section {
+            padding: 20px;
+        }
+
+        .ia-two-columns {
+            grid-template-columns: 1fr;
+        }
+
+        .ia-recommendations {
+            grid-template-columns: 1fr;
+        }
+
+        .ia-section-header,
+        .ia-model-top {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .ia-intro {
+            padding: 25px 22px;
+        }
+
+        .ia-logic-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .ia-metrics-grid,
+        .ia-model-metrics,
+        .ia-profile-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ia-metric-card {
+            padding: 18px;
+        }
+
+        .ia-metric-value {
+            font-size: 26px;
+        }
+
+        .ia-chart-container {
+            height: 230px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="ia-container">
+
+    <!-- INTRODUCCIÓN -->
+    <section class="ia-intro">
+        <div class="ia-intro-content">
+            <span class="ia-eyebrow">TrainingAI · Inteligencia artificial</span>
+
+            <h2>Análisis inteligente de capacitación</h2>
+
+            <p>
+                Esta sección permite consultar el avance de la capacitación del
+                personal, identificar actividades pendientes y analizar posibles
+                riesgos de incumplimiento. Los modelos de inteligencia artificial
+                ayudan a reconocer patrones y organizar el seguimiento de la formación.
+            </p>
+        </div>
+    </section>
+
+
+    <!-- ERRORES GENERALES -->
+    {% if error_ia %}
+        <div class="ia-error">
+            <strong>No fue posible completar el análisis:</strong>
+            {{ error_ia }}
+        </div>
+    {% endif %}
+
+
+    <!-- RESUMEN GENERAL -->
+    <section class="ia-section">
+
+        <div class="ia-section-header">
+            <div>
+                <h3 class="ia-section-title">Resumen de capacitación</h3>
+                <p class="ia-section-description">
+                    Indicadores generales obtenidos de la información registrada
+                    en el sistema.
+                </p>
+            </div>
+
+            <span class="ia-section-tag">Datos del sistema</span>
+        </div>
+
+        <div class="ia-metrics-grid">
+
+            <div class="ia-metric-card blue">
+                <div class="ia-metric-label">Empleados registrados</div>
+                <div class="ia-metric-value">{{ total_empleados|default:0 }}</div>
+                <div class="ia-metric-description">
+                    Personal registrado en TrainingAI.
+                </div>
+            </div>
+
+            <div class="ia-metric-card green">
+                <div class="ia-metric-label">Capacitaciones registradas</div>
+                <div class="ia-metric-value">{{ total_capacitaciones|default:0 }}</div>
+                <div class="ia-metric-description">
+                    Registros de capacitación disponibles.
+                </div>
+            </div>
+
+            <div class="ia-metric-card teal">
+                <div class="ia-metric-label">Capacitaciones completadas</div>
+                <div class="ia-metric-value">{{ total_completadas|default:0 }}</div>
+                <div class="ia-metric-description">
+                    Actividades que aparecen como finalizadas.
+                </div>
+            </div>
+
+            <div class="ia-metric-card red">
+                <div class="ia-metric-label">Capacitaciones pendientes</div>
+                <div class="ia-metric-value">{{ total_pendientes|default:0 }}</div>
+                <div class="ia-metric-description">
+                    Actividades que requieren seguimiento.
+                </div>
+            </div>
+
+        </div>
+
+        <div class="ia-two-columns" style="margin-top:22px;">
+
+            <div class="ia-panel">
+                <h4>Distribución por estado</h4>
+                <p class="ia-panel-description">
+                    Comparación de los estados de las capacitaciones registradas.
+                </p>
+                <div class="ia-chart-container small">
+                    <canvas id="graficaEstados"></canvas>
+                </div>
+            </div>
+
+            <div class="ia-panel">
+                <h4>Distribución por departamento</h4>
+                <p class="ia-panel-description">
+                    Distribución del personal registrado y consulta de empleados por departamento.
+                </p>
+                <div class="ia-chart-container small">
+                    <canvas id="graficaDepartamentos"></canvas>
+                </div>
+
+                <div class="ia-department-filter">
+                    <form method="get" action="{% url 'analisis_ia' %}" class="ia-department-form" id="formFiltroDepartamento">
+                        <label for="filtroDepartamento">Consultar empleados por departamento</label>
+                        <div class="ia-department-controls">
+                            <select
+                                id="filtroDepartamento"
+                                name="departamento"
+                                onchange="document.getElementById('formFiltroDepartamento').submit();"
+                            >
+                                <option value="" {% if not departamento_filtro %}selected{% endif %}>
+                                    Todos los departamentos
+                                </option>
+                                {% for departamento in departamentos %}
+                                    <option
+                                        value="{{ departamento|escape }}"
+                                        {% if departamento_filtro == departamento %}selected{% endif %}
+                                    >
+                                        {{ departamento }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <noscript>
+                                <button type="submit" class="ia-department-submit">Consultar</button>
+                            </noscript>
+                        </div>
+                    </form>
+                    <div class="ia-department-summary" aria-live="polite">
+                        {% if departamento_filtro %}
+                            {{ total_resultados|default:0 }} empleado(s) encontrado(s) en {{ departamento_filtro }}.
+                        {% else %}
+                            Se muestran los empleados registrados. Seleccione un departamento para filtrar los resultados.
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="ia-table-wrapper ia-department-table-wrapper">
+                    <table class="ia-table ia-department-table">
+                        <thead>
+                            <tr>
+                                <th>Número de empleado</th>
+                                <th>Nombre</th>
+                                <th>Departamento</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for empleado in empleados %}
+                                <tr>
+                                    <td><strong>{{ empleado.numero_empleado|default:"Sin información" }}</strong></td>
+                                    <td>{{ empleado.nombre|default:"Sin información" }}</td>
+                                    <td>{{ empleado.departamento|default:"Sin departamento" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="3" class="ia-department-empty">
+                                        {% if departamento_filtro %}
+                                            No hay empleados registrados en este departamento.
+                                        {% else %}
+                                            No hay empleados disponibles para mostrar.
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if total_resultados %}
+                    <div class="ia-department-pagination">
+                        <span>Página {{ pagina_actual }} de {{ total_paginas }}</span>
+                        <span>{{ total_resultados }} empleado(s)</span>
+                        <div class="ia-department-pagination-actions">
+                            {% if tiene_anterior %}
+                                <a href="?page={{ pagina_anterior }}&departamento={{ departamento_filtro|urlencode }}{% if busqueda %}&q={{ busqueda|urlencode }}{% endif %}">Anterior</a>
+                            {% else %}
+                                <span class="disabled">Anterior</span>
+                            {% endif %}
+                            {% if tiene_siguiente %}
+                                <a href="?page={{ pagina_siguiente }}&departamento={{ departamento_filtro|urlencode }}{% if busqueda %}&q={{ busqueda|urlencode }}{% endif %}">Siguiente</a>
+                            {% else %}
+                                <span class="disabled">Siguiente</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+
+        {% if total_vencidas %}
+            <div class="ia-info-note warning">
+                <div>
+                    <strong>Atención:</strong>
+                    Se identifican {{ total_vencidas }} capacitaciones vencidas.
+                    Conviene revisar sus fechas y dar seguimiento a los casos correspondientes.
+                </div>
+            </div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- IDENTIFICACIÓN DE INCUMPLIMIENTOS -->
+    <section class="ia-section">
+
+        <div class="ia-model-top">
+            <div class="ia-model-heading">
+                <div class="ia-model-icon">01</div>
+                <div>
+                    <h3>Detección anticipada de necesidades de capacitación</h3>
+                    <p>
+                        Detección anticipada de necesidades de capacitación en las capacitaciones.
+                    </p>
+                </div>
+            </div>
+
+            <span class="ia-section-tag">Modelo predictivo</span>
+        </div>
+
+        {% if error_modelo %}
+
+            <div class="ia-error">
+                <strong>El análisis no está disponible temporalmente.</strong>
+                La información general de capacitación continúa disponible para consulta.
+            </div>
+
+        {% else %}
+
+            <div class="ia-info-note">
+                <div>
+                    El análisis considera aspectos como cursos pendientes,
+                    porcentaje de cumplimiento, asistencia, reprogramaciones y
+                    fechas de vencimiento para reconocer situaciones que podrían dificultar la finalización de la capacitación.
+                </div>
+            </div>
+
+            <div class="ia-metrics-grid" style="margin-top:22px;">
+
+                <div class="ia-metric-card red">
+                    <div class="ia-metric-label">Riesgo alto estimado</div>
+                    <div class="ia-metric-value">{{ riesgo_alto|default:0 }}</div>
+                    <div class="ia-metric-description">
+                        {{ porcentaje_alto|default:0 }}% de los registros analizados.
+                    </div>
+                </div>
+
+                <div class="ia-metric-card green">
+                    <div class="ia-metric-label">Riesgo bajo estimado</div>
+                    <div class="ia-metric-value">{{ riesgo_bajo|default:0 }}</div>
+                    <div class="ia-metric-description">
+                        {{ porcentaje_bajo|default:0 }}% de los registros analizados.
+                    </div>
+                </div>
+
+                <div class="ia-metric-card blue">
+                    <div class="ia-metric-label">Registros analizados</div>
+                    <div class="ia-metric-value">{{ total_registros|default:0 }}</div>
+                    <div class="ia-metric-description">
+                        Registros utilizados para generar las predicciones.
+                    </div>
+                </div>
+
+                <div class="ia-metric-card purple">
+                    <div class="ia-metric-label">Datos de evaluación</div>
+                    <div class="ia-metric-value">{{ total_prueba|default:0 }}</div>
+                    <div class="ia-metric-description">
+                        Registros reservados para probar el modelo.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="ia-two-columns" style="margin-top:22px;">
+
+                <div class="ia-panel">
+                    <h4>Distribución del riesgo</h4>
+                    <p class="ia-panel-description">
+                        Proporción de registros clasificados en cada nivel de riesgo.
+                    </p>
+                    <div class="ia-chart-container">
+                        <canvas id="graficaRiesgos"></canvas>
+                    </div>
+                </div>
+
+                <div class="ia-panel">
+                    <h4>Indicadores de confiabilidad del análisis</h4>
+                    <p class="ia-panel-description">
+                        Estos indicadores resumen qué tan consistentes fueron las estimaciones durante su evaluación.
+                    </p>
+
+                    <div class="ia-model-metrics">
+
+                        <div class="ia-model-metric">
+                            <strong>{{ metricas.accuracy|default:0|floatformat:2 }}</strong>
+                            <span>Acierto global</span>
+                        </div>
+
+                        <div class="ia-model-metric">
+                            <strong>{{ metricas.precision|default:0|floatformat:2 }}</strong>
+                            <span>Confiabilidad de alertas</span>
+                        </div>
+
+                        <div class="ia-model-metric">
+                            <strong>{{ metricas.recall|default:0|floatformat:2 }}</strong>
+                            <span>Detección de casos prioritarios</span>
+                        </div>
+
+                        <div class="ia-model-metric">
+                            <strong>{{ metricas.f1_score|default:0|floatformat:2 }}</strong>
+                            <span>Balance de resultados</span>
+                        </div>
+
+                    </div>
+
+                    <p class="ia-panel-description">
+                        El nivel de acierto muestra qué proporción de los casos fue identificada correctamente.
+                        La precisión y la sensibilidad permiten evaluar los resultados
+                        de la clasificación de riesgo.
+                    </p>
+
+                    <div class="ia-info-note">
+                        <div>
+                            <strong>Entrenamiento:</strong>
+                            {{ total_entrenamiento|default:0 }} registros.
+                            <br>
+                            <strong>Prueba:</strong>
+                            {{ total_prueba|default:0 }} registros.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="ia-two-columns" style="margin-top:22px;">
+
+                <div class="ia-panel">
+                    <h4>Comparación de resultados</h4>
+                    <p class="ia-panel-description">
+                        Comparación entre la clasificación real y la clasificación
+                        realizada por el modelo.
+                    </p>
+
+                    <div class="ia-matrix">
+
+                        <div class="ia-matrix-cell">
+                            <strong>{{ metricas.matriz_confusion.0.0|default:0 }}</strong>
+                            <span>Riesgo bajo identificado correctamente</span>
+                        </div>
+
+                        <div class="ia-matrix-cell error">
+                            <strong>{{ metricas.matriz_confusion.0.1|default:0 }}</strong>
+                            <span>Riesgo bajo clasificado como alto</span>
+                        </div>
+
+                        <div class="ia-matrix-cell error">
+                            <strong>{{ metricas.matriz_confusion.1.0|default:0 }}</strong>
+                            <span>Riesgo alto clasificado como bajo</span>
+                        </div>
+
+                        <div class="ia-matrix-cell">
+                            <strong>{{ metricas.matriz_confusion.1.1|default:0 }}</strong>
+                            <span>Riesgo alto identificado correctamente</span>
+                        </div>
+
+                    </div>
+
+                    <div class="ia-matrix-legend">
+                        <div class="ia-legend-item">
+                            <span class="ia-legend-dot"></span>
+                            Clasificación correcta
+                        </div>
+
+                        <div class="ia-legend-item">
+                            <span class="ia-legend-dot red"></span>
+                            Clasificación incorrecta
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ia-panel">
+                    <h4>¿Qué significan estos resultados?</h4>
+                    <p class="ia-panel-description">
+                        La comparación permite observar los casos identificados correctamente y aquellos que requieren revisión.
+                    </p>
+
+                    <div class="ia-info-note">
+                        <div>
+                            <strong>Identificación correcta:</strong>
+                            el análisis identifica registros que pertenecen a la categoría
+                            correspondiente.
+                        </div>
+                    </div>
+
+                    <div class="ia-info-note warning">
+                        <div>
+                            <strong>Clasificación incorrecta:</strong>
+                            el análisis asigna una categoría diferente a la que aparece
+                            en los datos de evaluación.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TABLA DE PREDICCIONES -->
+            <div style="margin-top:25px;">
+
+                <div class="ia-section-header">
+                    <div>
+                        <h3 class="ia-section-title">Ejemplos de predicciones</h3>
+                        <p class="ia-section-description">
+                            Muestra de registros utilizados para observar las
+                            estimaciones del modelo.
+                        </p>
+                    </div>
+                </div>
+
+                {% if resultados %}
+
+                    <div class="ia-table-wrapper">
+                        <table class="ia-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Empleado</th>
+                                    <th>Cursos asignados</th>
+                                    <th>Cursos pendientes</th>
+                                    <th>Cumplimiento</th>
+                                    <th>Riesgo estimado</th>
+                                    <th>Probabilidad de riesgo alto</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for resultado in resultados %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ resultado.empleado_id }}</strong>
+                                        </td>
+
+                                        <td>{{ resultado.cursos_asignados }}</td>
+                                        <td>{{ resultado.cursos_pendientes }}</td>
+
+                                        <td>
+                                            {{ resultado.cumplimiento|floatformat:2 }}%
+                                        </td>
+
+                                        <td>
+                                            {% if resultado.riesgo_predicho == 1 %}
+                                                <span class="ia-status high">Riesgo alto</span>
+                                            {% else %}
+                                                <span class="ia-status low">Riesgo bajo</span>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {{ resultado.probabilidad_alto|floatformat:2 }}%
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                {% else %}
+
+                    <div class="ia-empty">
+                        No hay predicciones disponibles para mostrar.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- PERFILES DE AVANCE -->
+    <section class="ia-section">
+
+        <div class="ia-model-top">
+            <div class="ia-model-heading">
+                <div class="ia-model-icon purple">02</div>
+                <div>
+                    <h3>Perfiles de avance en capacitación</h3>
+                    <p>
+                        Agrupación del personal según su avance y necesidades de capacitación.
+                    </p>
+                </div>
+            </div>
+
+            <span class="ia-section-tag purple">Perfiles de avance</span>
+        </div>
+
+        {% if error_kmeans %}
+
+            <div class="ia-error">
+                <strong>Los perfiles de seguimiento no están disponibles temporalmente.</strong>
+                Intente consultar esta sección más tarde.
+            </div>
+
+        {% else %}
+
+            <div class="ia-info-note">
+                <div>
+                    El personal con avances y necesidades similares se organiza en perfiles de seguimiento.
+                    Esto permite distinguir distintos niveles de avance y detectar
+                    dónde puede ser necesario dar seguimiento.
+                </div>
+            </div>
+
+            <div class="ia-metrics-grid" style="margin-top:22px;">
+
+                <div class="ia-metric-card purple">
+                    <div class="ia-metric-label">Registros agrupados</div>
+                    <div class="ia-metric-value">
+                        {{ total_registros_kmeans|default:0 }}
+                    </div>
+                    <div class="ia-metric-description">
+                        Registros incluidos en el análisis.
+                    </div>
+                </div>
+
+                <div class="ia-metric-card blue">
+                    <div class="ia-metric-label">Perfiles identificados</div>
+                    <div class="ia-metric-value">
+                        {{ numero_grupos_kmeans|default:0 }}
+                    </div>
+                    <div class="ia-metric-description">
+                        Perfiles de avance identificados.
+                    </div>
+                </div>
+
+                <div class="ia-metric-card teal">
+                    <div class="ia-metric-label">Separación entre perfiles</div>
+                    <div class="ia-metric-value">
+                        {{ silhouette_score|default:0|floatformat:4 }}
+                    </div>
+                    <div class="ia-metric-description">
+                        Referencia para conocer qué tan diferenciados se encuentran los perfiles.
+                    </div>
+                </div>
+
+                <div class="ia-metric-card green">
+                    <div class="ia-metric-label">Finalidad</div>
+                    <div class="ia-metric-value" style="font-size:24px;">
+                        Perfiles de seguimiento
+                    </div>
+                    <div class="ia-metric-description">
+                        Organizar necesidades de seguimiento.
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- PERFILES -->
+            <div style="margin-top:27px;">
+
+                <div class="ia-section-header">
+                    <div>
+                        <h3 class="ia-section-title">Perfiles identificados</h3>
+                        <p class="ia-section-description">
+                            Distribución de los registros de acuerdo con sus
+                            características de capacitación.
+                        </p>
+                    </div>
+                </div>
+
+                {% if perfiles_kmeans %}
+
+                    <div class="ia-profile-grid">
+
+                        {% for perfil in perfiles_kmeans %}
+
+                            <div class="ia-profile-card">
+
+                                <h4>{{ perfil.perfil }}</h4>
+
+                                <div class="ia-profile-number">
+                                    {{ perfil.cantidad }}
+                                </div>
+
+                                <div class="ia-profile-percent">
+                                    {{ perfil.porcentaje|floatformat:2 }}% de los registros
+                                </div>
+
+                                <div class="ia-progress">
+                                    <div class="ia-progress-bar"
+                                         style="width:{{ perfil.porcentaje }}%;
+                                         {% if forloop.counter == 1 %}
+                                             background:#A8444B;
+                                         {% elif forloop.counter == 2 %}
+                                             background:#8879B2;
+                                         {% else %}
+                                             background:#438D7D;
+                                         {% endif %}">
+                                    </div>
+                                </div>
+
+                                <div class="ia-profile-detail">
+
+                                    {% if perfil.promedios.porcentaje_cumplimiento != None %}
+                                        <div>
+                                            <strong>Cumplimiento:</strong>
+                                            {{ perfil.promedios.porcentaje_cumplimiento|floatformat:2 }}%
+                                        </div>
+                                    {% endif %}
+
+                                    {% if perfil.promedios.cursos_pendientes != None %}
+                                        <div>
+                                            <strong>Cursos pendientes:</strong>
+                                            {{ perfil.promedios.cursos_pendientes|floatformat:2 }}
+                                        </div>
+                                    {% endif %}
+
+                                    {% if perfil.promedios.asistencia_porcentaje != None %}
+                                        <div>
+                                            <strong>Asistencia:</strong>
+                                            {{ perfil.promedios.asistencia_porcentaje|floatformat:2 }}%
+                                        </div>
+                                    {% endif %}
+
+                                    {% if perfil.promedios.promedio_evaluaciones != None %}
+                                        <div>
+                                            <strong>Promedio de evaluación:</strong>
+                                            {{ perfil.promedios.promedio_evaluaciones|floatformat:2 }}
+                                        </div>
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="ia-empty">
+                        No se encontraron perfiles para mostrar.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- GRÁFICA K-MEANS -->
+            <div class="ia-two-columns">
+
+                <div class="ia-panel">
+                    <h4>Distribución de los perfiles</h4>
+                    <p class="ia-panel-description">
+                        Cantidad de registros que integran cada perfil.
+                    </p>
+                    <div class="ia-chart-container">
+                        <canvas id="graficaKmeans"></canvas>
+                    </div>
+                </div>
+
+                <div class="ia-panel">
+                    <h4>Cómo aprovechar los perfiles</h4>
+                    <p class="ia-panel-description">
+                        Los grupos permiten orientar el seguimiento de las actividades.
+                    </p>
+
+                    <div class="ia-info-note warning">
+                        <div>
+                            <strong>Atención prioritaria:</strong>
+                            registros con menor avance o una mayor cantidad de
+                            actividades pendientes.
+                        </div>
+                    </div>
+
+                    <div class="ia-info-note">
+                        <div>
+                            <strong>Requiere seguimiento:</strong>
+                            registros con avance parcial que pueden necesitar
+                            acompañamiento para completar sus actividades.
+                        </div>
+                    </div>
+
+                    <div class="ia-info-note">
+                        <div>
+                            <strong>Avance favorable:</strong>
+                            registros que muestran un mayor cumplimiento de
+                            las actividades asignadas.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="ia-info-note warning" style="margin-top:22px;">
+                <div>
+                    <strong>Acerca de la separación de los perfiles:</strong>
+                    esta referencia permite observar qué tan diferenciados se encuentran
+                    los perfiles. Una mayor separación representa perfiles más
+                    distinguibles; una separación baja indica que pueden
+                    existir características similares entre ellos.
+                </div>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ANÁLISIS DE PATRONES -->
+    <section class="ia-section">
+
+        <div class="ia-model-top">
+            <div class="ia-model-heading">
+                <div class="ia-model-icon green">03</div>
+                <div>
+                    <h3>Exploración de patrones de capacitación</h3>
+                    <p>
+                        Vista general de las similitudes y diferencias entre los registros de capacitación.
+                    </p>
+                </div>
+            </div>
+
+            <span class="ia-section-tag green">Análisis de patrones</span>
+        </div>
+
+        {% if error_pca %}
+
+            <div class="ia-error">
+                <strong>La vista de patrones no está disponible temporalmente.</strong>
+                El resto de la información de capacitación continúa disponible.
+            </div>
+
+        {% else %}
+
+            <div class="ia-info-note">
+                <div>
+                    La información de capacitación se presenta en una vista resumida
+                    para facilitar la exploración de tendencias y la comparación
+                    entre los distintos perfiles de avance.
+                </div>
+            </div>
+
+            <!-- MÉTRICAS PCA -->
+            <div class="ia-metrics-grid" style="margin-top:22px;">
+
+                <div class="ia-metric-card purple">
+                    <div class="ia-metric-label">Registros analizados</div>
+                    <div class="ia-metric-value">
+                        {{ total_registros_pca|default:0 }}
+                    </div>
+                    <div class="ia-metric-description">
+                        Registros incluidos en el análisis de patrones.
+                    </div>
+                </div>
+
+                <div class="ia-metric-card blue">
+                    <div class="ia-metric-label">Características consideradas</div>
+                    <div class="ia-metric-value">
+                        {{ metricas_pca.numero_variables_originales|default:0 }}
+                    </div>
+                    <div class="ia-metric-description">
+                        Aspectos del avance y participación que se toman en cuenta.
+                    </div>
+                </div>
+
+                <div class="ia-metric-card teal">
+                    <div class="ia-metric-label">Elementos de visualización</div>
+                    <div class="ia-metric-value">
+                        {{ metricas_pca.numero_componentes|default:0 }}
+                    </div>
+                    <div class="ia-metric-description">
+                        Referencias utilizadas para resumir la información.
+                    </div>
+                </div>
+
+                <div class="ia-metric-card green">
+                    <div class="ia-metric-label">Información representada</div>
+                    <div class="ia-metric-value">
+                        {{ metricas_pca.varianza_acumulada_porcentaje|default:0|floatformat:2 }}%
+                    </div>
+                    <div class="ia-metric-description">
+                        Proporción de información que conserva esta vista resumida.
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- GRÁFICAS SECUNDARIAS PCA -->
+            <div class="ia-two-columns" style="margin-top:22px;">
+
+                <div class="ia-panel">
+                    <h4>Información representada por dimensión</h4>
+                    <p class="ia-panel-description">
+                        Porcentaje de información que aporta cada dimensión de la vista.
+                    </p>
+                    <div class="ia-chart-container small">
+                        <canvas id="graficaVarianzaPca"></canvas>
+                    </div>
+                </div>
+
+                <div class="ia-panel">
+                    <h4>Distribución de registros por perfil</h4>
+                    <p class="ia-panel-description">
+                        Cantidad de registros que pertenece a cada perfil de seguimiento.
+                    </p>
+                    <div class="ia-chart-container small">
+                        <canvas id="graficaGruposPca"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- DISPERSIÓN PCA -->
+            <div class="ia-panel" style="margin-top:22px;">
+
+                <h4>Mapa de patrones de capacitación</h4>
+
+                <p class="ia-panel-description">
+                    Cada punto representa un registro. Los colores permiten
+                    distinguir los tres perfiles de capacitación identificados
+                    según sus características de avance.
+                </p>
+
+                <div class="ia-chart-container" style="height:420px;">
+                    <canvas id="graficaPca"></canvas>
+                </div>
+
+                <div class="ia-matrix-legend">
+
+                    <div class="ia-legend-item">
+                        <span class="ia-legend-dot red"></span>
+                        Atención prioritaria
+                    </div>
+
+                    <div class="ia-legend-item">
+                        <span class="ia-legend-dot" style="background:#8879B2;"></span>
+                        Requiere seguimiento
+                    </div>
+
+                    <div class="ia-legend-item">
+                        <span class="ia-legend-dot" style="background:#438D7D;"></span>
+                        Avance favorable
+                    </div>
+
+                </div>
+
+                <div class="ia-info-note">
+                    <div>
+                        <strong>Puntos representados:</strong>
+                        {{ total_puntos_grafica_pca|default:0 }} de
+                        {{ total_registros_pca|default:0 }} registros.
+                        Se utiliza una muestra balanceada para facilitar
+                        la lectura de la gráfica.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="ia-info-note warning">
+                <div>
+                    <strong>Interpretación:</strong>
+                    esta vista resumida representa en conjunto
+                    {{ metricas_pca.varianza_acumulada_porcentaje|default:0|floatformat:2 }}%
+                    de la variación observada en los datos. Por ello, la gráfica permite
+                    explorar tendencias de distribución, pero no representa toda
+                    la información original.
+                </div>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ANÁLISIS ADICIONAL DE NECESIDADES DE CAPACITACIÓN -->
+    {% include "dashboard/partials/cnn.html" %}
+
+
+    <!-- EVALUACIÓN DE SEGUIMIENTO -->
+    <section class="ia-section">
+
+        <div class="ia-section-header">
+            <div>
+                <h3 class="ia-section-title">Evaluación de seguimiento</h3>
+                <p class="ia-section-description">
+                    Revisión de las condiciones de las capacitaciones para
+                    identificar actividades que requieren atención.
+                </p>
+            </div>
+
+            <span class="ia-section-tag">Seguimiento individual</span>
+        </div>
+
+        {% if error_logica %}
+
+            <div class="ia-error">
+                <strong>No fue posible completar la evaluación.</strong>
+                La información de seguimiento no está disponible temporalmente.
+            </div>
+
+        {% elif resultado_logico %}
+
+            <div class="ia-metrics-grid">
+
+                <div class="ia-metric-card blue">
+                    <div class="ia-metric-label">Capacitaciones revisadas</div>
+                    <div class="ia-metric-value">
+                        {{ total_capacitaciones_logica|default:0 }}
+                    </div>
+                    <div class="ia-metric-description">
+                        Registros considerados en esta evaluación.
+                    </div>
+                </div>
+
+                <div class="ia-metric-card red">
+                    <div class="ia-metric-label">Capacitaciones vencidas</div>
+                    <div class="ia-metric-value">
+                        {{ total_vencidas_logica|default:0 }}
+                    </div>
+                    <div class="ia-metric-description">
+                        Actividades cuya fecha de cumplimiento ya pasó.
+                    </div>
+                </div>
+
+                <div class="ia-metric-card purple">
+                    <div class="ia-metric-label">Próximas a vencer</div>
+                    <div class="ia-metric-value">
+                        {{ total_proximas_vencer_logica|default:0 }}
+                    </div>
+                    <div class="ia-metric-description">
+                        Actividades con vencimiento dentro de los próximos
+                        {{ dias_limite_logica|default:30 }} días.
+                    </div>
+                </div>
+
+                <div class="ia-metric-card teal">
+                    <div class="ia-metric-label">Asignaciones con riesgo alto</div>
+                    <div class="ia-metric-value">
+                        {{ total_riesgo_alto_logica|default:0 }}
+                    </div>
+                    <div class="ia-metric-description">
+                        Registros que requieren revisión adicional.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="ia-logic-grid">
+
+                <div class="ia-logic-card {% if proposiciones_logicas.p %}active{% else %}inactive{% endif %}">
+                    <div class="ia-logic-card-header">
+                        <h4>Capacitaciones vencidas</h4>
+
+                        {% if proposiciones_logicas.p %}
+                            <span class="ia-logic-indicator active">Detectado</span>
+                        {% else %}
+                            <span class="ia-logic-indicator">No detectado</span>
+                        {% endif %}
+                    </div>
+
+                    <p>
+                        {% if proposiciones_logicas.p %}
+                            Se encontraron capacitaciones cuya fecha de cumplimiento ya pasó.
+                        {% else %}
+                            No se identificaron capacitaciones vencidas en los registros revisados.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="ia-logic-card {% if proposiciones_logicas.q %}active{% else %}inactive{% endif %}">
+                    <div class="ia-logic-card-header">
+                        <h4>Próximos vencimientos</h4>
+
+                        {% if proposiciones_logicas.q %}
+                            <span class="ia-logic-indicator active">Detectado</span>
+                        {% else %}
+                            <span class="ia-logic-indicator">No detectado</span>
+                        {% endif %}
+                    </div>
+
+                    <p>
+                        {% if proposiciones_logicas.q %}
+                            Se encontraron capacitaciones pendientes próximas a su fecha límite.
+                        {% else %}
+                            No se identificaron capacitaciones próximas a vencer dentro del periodo revisado.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="ia-logic-card {% if proposiciones_logicas.r %}active{% else %}inactive{% endif %}">
+                    <div class="ia-logic-card-header">
+                        <h4>Asignaciones con riesgo alto</h4>
+
+                        {% if proposiciones_logicas.r %}
+                            <span class="ia-logic-indicator active">Detectado</span>
+                        {% else %}
+                            <span class="ia-logic-indicator">No detectado</span>
+                        {% endif %}
+                    </div>
+
+                    <p>
+                        {% if proposiciones_logicas.r %}
+                            Se encontraron asignaciones identificadas con un nivel de riesgo alto.
+                        {% else %}
+                            No se identificaron asignaciones con riesgo alto en los registros revisados.
+                        {% endif %}
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="ia-logic-result {% if nivel_logico == 'Requiere seguimiento' %}warning{% endif %}">
+                <h4>{{ nivel_logico }}</h4>
+                <p>{{ resultado_logico }}</p>
+            </div>
+
+            <div class="ia-logic-recommendation">
+                <strong>Recomendación de seguimiento</strong>
+                {{ recomendacion_logica }}
+            </div>
+
+        {% else %}
+
+            <div class="ia-empty">
+                Seleccione un empleado para consultar la evaluación individual
+                de sus capacitaciones y las condiciones que requieren seguimiento.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- RECOMENDACIONES -->
+    <section class="ia-section">
+
+        <div class="ia-section-header">
+            <div>
+                <h3 class="ia-section-title">Recomendaciones de seguimiento</h3>
+                <p class="ia-section-description">
+                    Orientaciones para apoyar la organización y el seguimiento
+                    de las capacitaciones.
+                </p>
+            </div>
+
+            <span class="ia-section-tag green">Acciones sugeridas</span>
+        </div>
+
+        {% if recomendaciones %}
+
+            <div class="ia-recommendations">
+
+                {% for recomendacion in recomendaciones %}
+
+                    <div class="ia-recommendation">
+
+                        <div class="ia-recommendation-number">
+                            {{ forloop.counter }}
+                        </div>
+
+                        <div>
+                            <h4>{{ recomendacion.titulo }}</h4>
+                            <p>{{ recomendacion.descripcion }}</p>
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="ia-empty">
+                No hay recomendaciones disponibles por el momento.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- NOTA METODOLÓGICA -->
+    <div class="ia-footer-note">
+        <strong>Nota sobre los resultados:</strong>
+        Los resultados presentan tendencias y agrupaciones de los registros disponibles.
+        Su interpretación debe complementarse con la revisión de las condiciones
+        particulares de cada empleado y de su departamento.
+    </div>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{{ datos_estados|json_script:"datos-estados" }}
+{{ datos_departamentos|json_script:"datos-departamentos" }}
+{{ puntos_pca|json_script:"datos-pca" }}
+{{ grupos_pca|json_script:"grupos-pca" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // =============================================
+    // PALETA DE COLORES
+    // =============================================
+
+    const colores = {
+        azul: "#3F7183",
+        verde: "#438D7D",
+        morado: "#8879B2",
+        turquesa: "#59B7AC",
+        rojo: "#A8444B",
+        gris: "#B9C7CD"
+    };
+
+    const paleta = [
+        colores.azul,
+        colores.verde,
+        colores.morado,
+        colores.turquesa,
+        colores.rojo,
+        "#6C91A3",
+        "#9B8CC2",
+        "#83B8A8"
+    ];
+
+    const nombresGruposPca = {
+        0: "Atención prioritaria",
+        1: "Requiere seguimiento",
+        2: "Avance favorable"
+    };
+
+    const coloresGruposPca = {
+        0: colores.rojo,
+        1: colores.morado,
+        2: colores.verde
+    };
+
+
+    // =============================================
+    // FUNCIONES AUXILIARES
+    // =============================================
+
+    function obtenerDatos(id) {
+        const elemento = document.getElementById(id);
+
+        if (!elemento) {
+            return [];
+        }
+
+        try {
+            return JSON.parse(elemento.textContent);
+        } catch (error) {
+            console.error(
+                "No se pudieron leer los datos:",
+                id,
+                error
+            );
+
+            return [];
+        }
+    }
+
+    function crearGrafica(id, configuracion) {
+        const canvas = document.getElementById(id);
+
+        if (!canvas || typeof Chart === "undefined") {
+            return;
+        }
+
+        new Chart(canvas, configuracion);
+    }
+
+    const opcionesComunes = {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                position: "bottom",
+
+                labels: {
+                    usePointStyle: true,
+                    pointStyle: "circle",
+                    padding: 18,
+
+                    font: {
+                        size: 11
+                    }
+                }
+            }
+        }
+    };
+
+
+    // =============================================
+    // GRÁFICA DE ESTADOS
+    // =============================================
+
+    const estados = obtenerDatos("datos-estados");
+
+    if (estados.labels && estados.labels.length) {
+
+        crearGrafica("graficaEstados", {
+            type: "doughnut",
+
+            data: {
+                labels: estados.labels,
+
+                datasets: [{
+                    data: estados.valores,
+                    backgroundColor: paleta,
+                    borderWidth: 3,
+                    borderColor: "#FFFFFF",
+                    hoverOffset: 7
+                }]
+            },
+
+            options: {
+                ...opcionesComunes,
+                cutout: "65%"
+            }
+        });
+    }
+
+
+    // =============================================
+    // GRÁFICA DE DEPARTAMENTOS
+    // =============================================
+
+    const departamentos = obtenerDatos("datos-departamentos");
+
+    if (departamentos.labels && departamentos.labels.length) {
+
+        crearGrafica("graficaDepartamentos", {
+            type: "bar",
+
+            data: {
+                labels: departamentos.labels,
+
+                datasets: [{
+                    label: "Empleados",
+                    data: departamentos.valores,
+                    backgroundColor: colores.azul,
+                    borderRadius: 7,
+                    maxBarThickness: 38
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: "y",
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    x: {
+                        beginAtZero: true,
+
+                        grid: {
+                            color: "#EDF1F3"
+                        },
+
+                        ticks: {
+                            precision: 0
+                        }
+                    },
+
+                    y: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    // =============================================
+    // GRÁFICA DE RIESGOS
+    // =============================================
+
+    const canvasRiesgos = document.getElementById("graficaRiesgos");
+
+    if (canvasRiesgos) {
+
+        crearGrafica("graficaRiesgos", {
+            type: "doughnut",
+
+            data: {
+                labels: [
+                    "Riesgo alto",
+                    "Riesgo bajo"
+                ],
+
+                datasets: [{
+                    data: [
+                        Number("{{ riesgo_alto|default:0 }}"),
+                        Number("{{ riesgo_bajo|default:0 }}")
+                    ],
+
+                    backgroundColor: [
+                        colores.rojo,
+                        colores.verde
+                    ],
+
+                    borderWidth: 4,
+                    borderColor: "#FFFFFF",
+                    hoverOffset: 8
+                }]
+            },
+
+            options: {
+                ...opcionesComunes,
+                cutout: "68%"
+            }
+        });
+    }
+
+
+    // =============================================
+    // GRÁFICA DE PERFILES DE AVANCE
+    // =============================================
+
+    const canvasKmeans = document.getElementById("graficaKmeans");
+
+    if (canvasKmeans) {
+
+        const etiquetasKmeans = [];
+        const valoresKmeans = [];
+        const coloresKmeans = [];
+
+        {% for perfil in perfiles_kmeans %}
+
+            etiquetasKmeans.push("{{ perfil.perfil|escapejs }}");
+
+            valoresKmeans.push(
+                Number("{{ perfil.cantidad|default:0 }}")
+            );
+
+            {% if forloop.counter == 1 %}
+                coloresKmeans.push(colores.rojo);
+            {% elif forloop.counter == 2 %}
+                coloresKmeans.push(colores.morado);
+            {% else %}
+                coloresKmeans.push(colores.verde);
+            {% endif %}
+
+        {% endfor %}
+
+        if (etiquetasKmeans.length > 0) {
+
+            crearGrafica("graficaKmeans", {
+                type: "doughnut",
+
+                data: {
+                    labels: etiquetasKmeans,
+
+                    datasets: [{
+                        data: valoresKmeans,
+                        backgroundColor: coloresKmeans,
+                        borderWidth: 4,
+                        borderColor: "#FFFFFF",
+                        hoverOffset: 8
+                    }]
+                },
+
+                options: {
+                    ...opcionesComunes,
+                    cutout: "65%"
+                }
+            });
+        }
+    }
+
+
+    // =============================================
+    // DATOS DE LA VISTA DE PATRONES
+    // =============================================
+
+    const puntosPca = obtenerDatos("datos-pca");
+    const gruposPca = obtenerDatos("grupos-pca");
+
+
+    // =============================================
+    // GRÁFICA DE DISPERSIÓN
+    // =============================================
+
+    const canvasPca = document.getElementById("graficaPca");
+
+    if (
+        canvasPca &&
+        Array.isArray(puntosPca) &&
+        puntosPca.length > 0
+    ) {
+
+        const conjuntosPca = [0, 1, 2].map(grupo => ({
+
+            label: nombresGruposPca[grupo],
+
+            data: puntosPca
+                .filter(punto => Number(punto.grupo) === grupo)
+                .map(punto => ({
+                    x: Number(punto.x),
+                    y: Number(punto.y)
+                })),
+
+            backgroundColor: coloresGruposPca[grupo],
+            borderColor: coloresGruposPca[grupo],
+            pointRadius: 3,
+            pointHoverRadius: 6
+
+        }));
+
+        crearGrafica("graficaPca", {
+            type: "scatter",
+
+            data: {
+                datasets: conjuntosPca
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+
+                        labels: {
+                            usePointStyle: true,
+                            padding: 18,
+
+                            font: {
+                                size: 11
+                            }
+                        }
+                    },
+
+                    tooltip: {
+                        callbacks: {
+
+                            label: function(context) {
+
+                                return context.dataset.label +
+                                    " · Dimensión 1: " +
+                                    context.parsed.x.toFixed(2) +
+                                    " · Dimensión 2: " +
+                                    context.parsed.y.toFixed(2);
+
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+
+                    x: {
+                        title: {
+                            display: true,
+                            text: "Dimensión de referencia 1"
+                        },
+
+                        grid: {
+                            color: "#EDF1F3"
+                        }
+                    },
+
+                    y: {
+                        title: {
+                            display: true,
+                            text: "Dimensión de referencia 2"
+                        },
+
+                        grid: {
+                            color: "#EDF1F3"
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    // =============================================
+    // GRÁFICA DE INFORMACIÓN POR DIMENSIÓN
+    // =============================================
+
+    const canvasVarianzaPca = document.getElementById(
+        "graficaVarianzaPca"
+    );
+
+    if (canvasVarianzaPca) {
+
+        crearGrafica("graficaVarianzaPca", {
+            type: "bar",
+
+            data: {
+                labels: [
+                    "Dimensión 1",
+                    "Dimensión 2"
+                ],
+
+                datasets: [{
+                    label: "Varianza explicada (%)",
+
+                    data: [
+                        Number(
+                            "{{ metricas_pca.varianza_componente_1|default:0 }}"
+                        ) * 100,
+
+                        Number(
+                            "{{ metricas_pca.varianza_componente_2|default:0 }}"
+                        ) * 100
+                    ],
+
+                    backgroundColor: [
+                        colores.azul,
+                        colores.turquesa
+                    ],
+
+                    borderRadius: 8,
+                    maxBarThickness: 65
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        title: {
+                            display: true,
+                            text: "Porcentaje (%)"
+                        },
+
+                        ticks: {
+                            callback: function(value) {
+                                return value + "%";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    // =============================================
+    // GRÁFICA DE DISTRIBUCIÓN DE GRUPOS
+    // =============================================
+
+    const canvasGruposPca = document.getElementById(
+        "graficaGruposPca"
+    );
+
+    if (
+        canvasGruposPca &&
+        Array.isArray(gruposPca) &&
+        gruposPca.length > 0
+    ) {
+
+        crearGrafica("graficaGruposPca", {
+            type: "doughnut",
+
+            data: {
+                labels: gruposPca.map(grupo =>
+                    nombresGruposPca[Number(grupo.grupo)] ||
+                    "Grupo " + grupo.grupo
+                ),
+
+                datasets: [{
+                    data: gruposPca.map(grupo =>
+                        Number(grupo.cantidad)
+                    ),
+
+                    backgroundColor: gruposPca.map(grupo =>
+                        coloresGruposPca[Number(grupo.grupo)] ||
+                        colores.gris
+                    ),
+
+                    borderWidth: 4,
+                    borderColor: "#FFFFFF",
+                    hoverOffset: 8
+                }]
+            },
+
+            options: {
+                ...opcionesComunes,
+                cutout: "65%"
+            }
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,190 @@
+
+<section class="ia-section">
+    <div class="ia-section-header">
+        <div>
+            <h3 class="ia-section-title">Estimación complementaria de necesidades de capacitación</h3>
+            <p class="ia-section-description">
+                Ofrece una segunda perspectiva para reconocer registros que podrían necesitar
+                acompañamiento y ayudar a priorizar el seguimiento de las actividades.
+            </p>
+        </div>
+        <span class="ia-section-tag green">Apoyo para la toma de decisiones</span>
+    </div>
+
+    {% if error_cnn %}
+        <div class="ia-error">
+            <strong>Por el momento no está disponible esta estimación.</strong>
+            La información principal del análisis continúa disponible.
+        </div>
+    {% else %}
+        <div class="ia-info-note">
+            <div>
+                Esta evaluación complementa los indicadores generales. Sus resultados sirven
+                como referencia para orientar la revisión del personal; no sustituyen la
+                valoración de cada caso ni determinan por sí solos una decisión.
+            </div>
+        </div>
+
+        <div class="ia-metrics-grid" style="margin-top:22px;">
+            <div class="ia-metric-card blue">
+                <div class="ia-metric-label">Nivel de acierto</div>
+                <div class="ia-metric-value">{{ cnn_exactitud|default:0|floatformat:2 }}%</div>
+                <div class="ia-metric-description">Proporción de situaciones identificadas correctamente durante la evaluación.</div>
+            </div>
+
+            <div class="ia-metric-card green">
+                <div class="ia-metric-label">Precisión de casos prioritarios</div>
+                <div class="ia-metric-value">{{ cnn_precision|default:0|floatformat:2 }}%</div>
+                <div class="ia-metric-description">Qué tan confiables fueron las alertas de atención generadas.</div>
+            </div>
+
+            <div class="ia-metric-card teal">
+                <div class="ia-metric-label">Detección de necesidades</div>
+                <div class="ia-metric-value">{{ cnn_sensibilidad|default:0|floatformat:2 }}%</div>
+                <div class="ia-metric-description">Capacidad para reconocer los casos que requerían atención.</div>
+            </div>
+
+            <div class="ia-metric-card purple">
+                <div class="ia-metric-label">Equilibrio de resultados</div>
+                <div class="ia-metric-value">{{ cnn_f1|default:0|floatformat:2 }}%</div>
+                <div class="ia-metric-description">Resumen del balance entre precisión y detección de casos.</div>
+            </div>
+        </div>
+
+        <div class="ia-two-columns" style="margin-top:22px;">
+            <div class="ia-panel">
+                <h4>Alcance de la evaluación</h4>
+                <p class="ia-panel-description">
+                    La información se dividió en conjuntos para preparar, revisar y evaluar
+                    el comportamiento de la estimación.
+                </p>
+
+                <div class="ia-metrics-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+                    <div class="ia-model-metric">
+                        <strong>{{ cnn_entrenamiento|default:0 }}</strong>
+                        <span>Registros de preparación</span>
+                    </div>
+                    <div class="ia-model-metric">
+                        <strong>{{ cnn_validacion|default:0 }}</strong>
+                        <span>Registros de revisión</span>
+                    </div>
+                    <div class="ia-model-metric">
+                        <strong>{{ cnn_prueba|default:0 }}</strong>
+                        <span>Registros de evaluación</span>
+                    </div>
+                    <div class="ia-model-metric">
+                        <strong>{{ cnn_registros_totales|default:0 }}</strong>
+                        <span>Registros disponibles</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ia-panel">
+                <h4>¿Cómo aprovechar esta información?</h4>
+                <p class="ia-panel-description">
+                    La estimación puede apoyar la organización de las actividades de seguimiento.
+                </p>
+
+                <div class="ia-info-note warning">
+                    <div>
+                        <strong>Atención prioritaria:</strong>
+                        revisar primero los casos con mayor probabilidad de no completar
+                        las actividades asignadas.
+                    </div>
+                </div>
+
+                <div class="ia-info-note">
+                    <div>
+                        <strong>Acompañamiento:</strong>
+                        verificar fechas, asistencia, avance y disponibilidad antes de
+                        definir una acción.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top:24px;">
+            <div class="ia-section-header">
+                <div>
+                    <h3 class="ia-section-title">Ejemplos de situaciones identificadas</h3>
+                    <p class="ia-section-description">
+                        Muestra de registros utilizados para ilustrar la interpretación de resultados.
+                    </p>
+                </div>
+            </div>
+
+            {% if cnn_predicciones %}
+                <div class="ia-table-wrapper">
+                    <table class="ia-table">
+                        <thead>
+                            <tr>
+                                <th>Empleado</th>
+                                <th>Avance</th>
+                                <th>Situación registrada</th>
+                                <th>Necesidad estimada</th>
+                                <th>Probabilidad de atención</th>
+                                <th>Coincidencia</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for prediccion in cnn_predicciones %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ prediccion.empleado_id|default:"Registro" }}</strong>
+                                    </td>
+
+                                    <td>
+                                        {{ prediccion.cumplimiento|default:0|floatformat:2 }}%
+                                    </td>
+
+                                    <td>
+                                        {% if prediccion.riesgo_real == "alto" or prediccion.riesgo_real == "Riesgo alto" %}
+                                            <span class="ia-status high">Requiere atención</span>
+                                        {% else %}
+                                            <span class="ia-status low">Avance favorable</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if prediccion.riesgo_predicho == "alto" or prediccion.riesgo_predicho == "Riesgo alto" %}
+                                            <span class="ia-status high">Priorizar revisión</span>
+                                        {% else %}
+                                            <span class="ia-status low">Seguimiento habitual</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {{ prediccion.probabilidad_alta|default:0|floatformat:2 }}%
+                                    </td>
+
+                                    <td>
+                                        {% if prediccion.coincide %}
+                                            <span class="ia-status low">Coincide</span>
+                                        {% else %}
+                                            <span class="ia-status high">Revisar</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="ia-empty">
+                    Todavía no hay ejemplos disponibles para mostrar.
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="ia-info-note warning">
+            <div>
+                <strong>Importante:</strong>
+                estos resultados se obtuvieron durante la evaluación con datos sintéticos
+                de demostración. No representan una evaluación individual en tiempo real
+                del personal. Antes de tomar decisiones, es necesario contrastarlos con
+                la información vigente de cada empleado.
+            </div>
+        </div>
+    {% endif %}
+</section>

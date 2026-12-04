@@ -1,0 +1,58 @@
+{
+    "total_registros": 20000,
+    "registros_entrenamiento": 16000,
+    "registros_prueba": 4000,
+    "variables_utilizadas": [
+        "antiguedad_dias",
+        "cursos_asignados",
+        "cursos_completados",
+        "cursos_pendientes",
+        "porcentaje_cumplimiento",
+        "dias_para_vencimiento",
+        "reprogramaciones",
+        "horas_capacitacion",
+        "asistencia_porcentaje",
+        "promedio_evaluaciones"
+    ],
+    "accuracy": 0.795,
+    "precision": 0.8923,
+    "recall": 0.8161,
+    "f1_score": 0.8525,
+    "matriz_confusion": [
+        [
+            811,
+            286
+        ],
+        [
+            534,
+            2369
+        ]
+    ],
+    "reporte_clasificacion": {
+        "0": {
+            "precision": 0.6029739776951673,
+            "recall": 0.7392889699179581,
+            "f1-score": 0.6642096642096642,
+            "support": 1097.0
+        },
+        "1": {
+            "precision": 0.8922787193973635,
+            "recall": 0.8160523596279711,
+            "f1-score": 0.8524649154372076,
+            "support": 2903.0
+        },
+        "accuracy": 0.795,
+        "macro avg": {
+            "precision": 0.7476263485462653,
+            "recall": 0.7776706647729645,
+            "f1-score": 0.758337289823436,
+            "support": 4000.0
+        },
+        "weighted avg": {
+            "precision": 0.8129368939855361,
+            "recall": 0.795,
+            "f1-score": 0.8008359127880539,
+            "support": 4000.0
+        }
+    }
+}

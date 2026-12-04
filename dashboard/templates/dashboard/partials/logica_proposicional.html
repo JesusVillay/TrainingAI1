@@ -1,0 +1,156 @@
+
+<section class="ia-section">
+
+    <div class="ia-section-header">
+        <div>
+            <h3 class="ia-section-title">Evaluación de seguimiento</h3>
+            <p class="ia-section-description">
+                Revisión de las condiciones de capacitación que pueden requerir
+                atención para favorecer el cumplimiento de las actividades.
+            </p>
+        </div>
+
+        <span class="ia-section-tag purple">Seguimiento individual</span>
+    </div>
+
+    {% if error_logica %}
+
+        <div class="ia-error">
+            <strong>No fue posible completar la evaluación.</strong>
+            La información de las demás secciones continúa disponible.
+        </div>
+
+    {% elif resultado_logico %}
+
+        <div class="ia-metrics-grid">
+
+            <div class="ia-metric-card blue">
+                <div class="ia-metric-label">Capacitaciones revisadas</div>
+                <div class="ia-metric-value">
+                    {{ total_capacitaciones_logica|default:0 }}
+                </div>
+                <div class="ia-metric-description">
+                    Registros considerados en la evaluación.
+                </div>
+            </div>
+
+            <div class="ia-metric-card red">
+                <div class="ia-metric-label">Capacitaciones vencidas</div>
+                <div class="ia-metric-value">
+                    {{ total_vencidas_logica|default:0 }}
+                </div>
+                <div class="ia-metric-description">
+                    Actividades que requieren regularización.
+                </div>
+            </div>
+
+            <div class="ia-metric-card purple">
+                <div class="ia-metric-label">Próximas a vencer</div>
+                <div class="ia-metric-value">
+                    {{ total_proximas_vencer_logica|default:0 }}
+                </div>
+                <div class="ia-metric-description">
+                    Actividades con vencimiento dentro de los próximos
+                    {{ dias_limite_logica|default:30 }} días.
+                </div>
+            </div>
+
+            <div class="ia-metric-card teal">
+                <div class="ia-metric-label">Asignaciones con riesgo alto</div>
+                <div class="ia-metric-value">
+                    {{ total_riesgo_alto_logica|default:0 }}
+                </div>
+                <div class="ia-metric-description">
+                    Registros que requieren revisión.
+                </div>
+            </div>
+
+        </div>
+
+        <div style="margin-top:25px;">
+
+            <h4 style="margin:0 0 15px;color:var(--ia-dark);font-size:15px;">
+                Condiciones identificadas
+            </h4>
+
+            <div class="ia-profile-grid">
+
+                <div class="ia-profile-card">
+                    <h4>Capacitaciones vencidas</h4>
+
+                    {% if proposiciones_logicas.p %}
+                        <span class="ia-status high">Condición identificada</span>
+                        <p class="ia-panel-description" style="margin-top:12px;">
+                            Se encontraron actividades cuya fecha de cumplimiento
+                            ya ha pasado y que requieren regularización.
+                        </p>
+                    {% else %}
+                        <span class="ia-status low">Sin alertas</span>
+                        <p class="ia-panel-description" style="margin-top:12px;">
+                            No se identificaron capacitaciones vencidas.
+                        </p>
+                    {% endif %}
+                </div>
+
+                <div class="ia-profile-card">
+                    <h4>Próximos vencimientos</h4>
+
+                    {% if proposiciones_logicas.q %}
+                        <span class="ia-status high">Condición identificada</span>
+                        <p class="ia-panel-description" style="margin-top:12px;">
+                            Existen actividades pendientes próximas a su fecha
+                            límite de cumplimiento.
+                        </p>
+                    {% else %}
+                        <span class="ia-status low">Sin alertas</span>
+                        <p class="ia-panel-description" style="margin-top:12px;">
+                            No se identificaron actividades próximas a vencer.
+                        </p>
+                    {% endif %}
+                </div>
+
+                <div class="ia-profile-card">
+                    <h4>Asignaciones con riesgo alto</h4>
+
+                    {% if proposiciones_logicas.r %}
+                        <span class="ia-status high">Condición identificada</span>
+                        <p class="ia-panel-description" style="margin-top:12px;">
+                            Se encontraron asignaciones que requieren revisión
+                            para favorecer su cumplimiento.
+                        </p>
+                    {% else %}
+                        <span class="ia-status low">Sin alertas</span>
+                        <p class="ia-panel-description" style="margin-top:12px;">
+                            No se identificaron asignaciones con riesgo alto.
+                        </p>
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="ia-info-note {% if nivel_logico == 'Requiere seguimiento' %}warning{% endif %}">
+            <div>
+                <strong>{{ nivel_logico }}:</strong>
+                {{ resultado_logico }}
+            </div>
+        </div>
+
+        <div class="ia-panel" style="margin-top:20px;">
+            <h4>Recomendación de seguimiento</h4>
+            <p class="ia-panel-description" style="margin:0;">
+                {{ recomendacion_logica }}
+            </p>
+        </div>
+
+    {% else %}
+
+        <div class="ia-empty">
+            Seleccione un empleado para consultar la evaluación de seguimiento
+            de sus capacitaciones.
+        </div>
+
+    {% endif %}
+
+</section>

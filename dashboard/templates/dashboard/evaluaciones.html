@@ -1,0 +1,523 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}TrainingAI | Gestión de evaluaciones{% endblock %}
+
+{% block encabezado %}Gestión de evaluaciones{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ESTADÍSTICAS PRINCIPALES */
+    .evaluaciones-stat {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px #172b4d0b;
+        border-left: 4px solid #48c6a8;
+    }
+
+    .evaluaciones-stat small {
+        color: #8491a3;
+        font-size: 12px;
+    }
+
+    .evaluaciones-stat h2 {
+        margin-top: 9px;
+        font-size: 25px;
+        color: #172b4d;
+    }
+
+    .evaluaciones-stat.aprobada {
+        border-left-color: #218b75;
+    }
+
+    .evaluaciones-stat.no-aprobada {
+        border-left-color: #d69b36;
+    }
+
+    .evaluaciones-stat.reprobada {
+        border-left-color: #b94b54;
+    }
+
+    /* ESTADÍSTICAS SECUNDARIAS */
+    .evaluaciones-extra-stat {
+        box-sizing: border-box;
+        min-width: 0;
+        background: white;
+        padding: 15px 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px #172b4d0b;
+    }
+
+    .evaluaciones-extra-stat small {
+        color: #8491a3;
+        font-size: 12px;
+    }
+
+    .evaluaciones-extra-stat strong {
+        display: block;
+        margin-top: 7px;
+        font-size: 20px;
+        color: #172b4d;
+    }
+
+    /* BOTONES */
+    .evaluaciones-btn {
+        border: none;
+        border-radius: 8px;
+        padding: 11px 16px;
+        background: #172b4d;
+        color: white;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 13px;
+        display: inline-block;
+    }
+
+    .evaluaciones-btn:hover {
+        background: #29466e;
+    }
+
+    .evaluaciones-btn-clear {
+        background: #e9eef5;
+        color: #34445a;
+    }
+
+    .evaluaciones-btn-clear:hover {
+        background: #dce3eb;
+    }
+
+    /* FILTROS */
+    .evaluaciones-filters {
+        box-sizing: border-box;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        width: 100%;
+    }
+
+    .evaluaciones-filters input,
+    .evaluaciones-filters select {
+        padding: 11px 13px;
+        border: 1px solid #dce3eb;
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        background: white;
+    }
+
+    .evaluaciones-filters input:focus,
+    .evaluaciones-filters select:focus {
+        border-color: #48c6a8;
+    }
+
+    .evaluaciones-search {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    /* TABLA */
+    .evaluaciones-table-container {
+        box-sizing: border-box;
+        background: white;
+        border-radius: 12px;
+        overflow-x: auto;
+        box-shadow: 0 3px 12px #172b4d0b;
+        width: 100%;
+    }
+
+    .evaluaciones-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 950px;
+    }
+
+    .evaluaciones-table th {
+        background: #f7f9fc;
+        color: #64748b;
+        text-align: left;
+        padding: 15px 12px;
+        font-size: 12px;
+    }
+
+    .evaluaciones-table td {
+        padding: 15px 12px;
+        border-top: 1px solid #edf0f4;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .evaluaciones-id {
+        color: #8491a3;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .evaluaciones-nombre {
+        font-weight: 600;
+        color: #24364b;
+    }
+
+    .evaluaciones-calificacion {
+        font-size: 17px;
+        font-weight: 700;
+        color: #172b4d;
+    }
+
+    /* RESULTADOS */
+    .evaluaciones-badge {
+        display: inline-block;
+        padding: 6px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .evaluaciones-badge.aprobado {
+        background: #d9f5e9;
+        color: #16734d;
+    }
+
+    .evaluaciones-badge.no_aprobado {
+        background: #fff0d3;
+        color: #956300;
+    }
+
+    .evaluaciones-badge.reprobado {
+        background: #ffe0e0;
+        color: #a33131;
+    }
+
+    /* PAGINACIÓN */
+    .evaluaciones-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        color: #64748b;
+        font-size: 13px;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .evaluaciones-pagination a {
+        display: inline-block;
+        padding: 9px 13px;
+        margin-left: 5px;
+        border-radius: 7px;
+        background: #172b4d;
+        color: white;
+        text-decoration: none;
+    }
+
+    .evaluaciones-pagination a:hover {
+        background: #29466e;
+    }
+
+    .evaluaciones-empty {
+        text-align: center;
+        padding: 35px !important;
+        color: #8491a3;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1100px) {
+        .evaluaciones-stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+    }
+
+    @media (max-width: 750px) {
+        .evaluaciones-extra-grid {
+            grid-template-columns: 1fr !important;
+        }
+    }
+
+    @media (max-width: 450px) {
+        .evaluaciones-stats-grid {
+            grid-template-columns: 1fr !important;
+        }
+
+        .evaluaciones-filters {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .evaluaciones-search {
+            min-width: 0;
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- DESCRIPCIÓN Y ACCESOS -->
+<div style="margin-bottom: 25px;">
+
+    <p style="color: #8491a3; font-size: 14px;">
+        Consulta los resultados, calificaciones y desempeño de los empleados.
+    </p>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+
+        <a href="{% url 'inicio' %}" class="evaluaciones-btn">
+            Volver al panel principal
+        </a>
+
+        <a href="{% url 'capacitaciones' %}" class="evaluaciones-btn">
+            Ver capacitaciones
+        </a>
+
+    </div>
+</div>
+
+
+<!-- ESTADÍSTICAS PRINCIPALES -->
+<div
+    class="evaluaciones-stats-grid"
+    style="
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 15px !important;
+        width: 100% !important;
+        margin-bottom: 18px;
+        align-items: stretch;
+    "
+>
+
+    <div class="evaluaciones-stat">
+        <small>Total de evaluaciones</small>
+        <h2>{{ total_evaluaciones }}</h2>
+    </div>
+
+    <div class="evaluaciones-stat aprobada">
+        <small>Evaluaciones aprobadas</small>
+        <h2>{{ total_aprobadas }}</h2>
+    </div>
+
+    <div class="evaluaciones-stat no-aprobada">
+        <small>No aprobadas</small>
+        <h2>{{ total_no_aprobadas }}</h2>
+    </div>
+
+    <div class="evaluaciones-stat reprobada">
+        <small>Reprobadas</small>
+        <h2>{{ total_reprobadas }}</h2>
+    </div>
+
+</div>
+
+
+<!-- ESTADÍSTICAS SECUNDARIAS -->
+<div
+    class="evaluaciones-extra-grid"
+    style="
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 15px !important;
+        width: 100% !important;
+        margin-bottom: 25px;
+    "
+>
+
+    <div class="evaluaciones-extra-stat">
+        <small>Promedio general</small>
+        <strong>{{ promedio_general|floatformat:2 }} / 100</strong>
+    </div>
+
+    <div class="evaluaciones-extra-stat">
+        <small>Calificación mínima registrada</small>
+        <strong>{{ calificacion_minima }}</strong>
+    </div>
+
+    <div class="evaluaciones-extra-stat">
+        <small>Calificación máxima registrada</small>
+        <strong>{{ calificacion_maxima }}</strong>
+    </div>
+
+</div>
+
+
+<!-- BUSCADOR Y FILTROS -->
+<form method="GET" class="evaluaciones-filters">
+
+    <input
+        class="evaluaciones-search"
+        type="text"
+        name="q"
+        placeholder="Buscar empleado, curso o identificador..."
+        value="{{ busqueda }}"
+    >
+
+    <select name="resultado">
+
+        <option value="">Todos los resultados</option>
+
+        <option value="aprobado"
+            {% if resultado_filtro == "aprobado" %}selected{% endif %}>
+            Aprobados
+        </option>
+
+        <option value="no_aprobado"
+            {% if resultado_filtro == "no_aprobado" %}selected{% endif %}>
+            No aprobados
+        </option>
+
+        <option value="reprobado"
+            {% if resultado_filtro == "reprobado" %}selected{% endif %}>
+            Reprobados
+        </option>
+
+    </select>
+
+    <button type="submit" class="evaluaciones-btn">
+        Buscar
+    </button>
+
+    <a href="{% url 'evaluaciones' %}"
+       class="evaluaciones-btn evaluaciones-btn-clear">
+        Limpiar
+    </a>
+
+</form>
+
+
+<!-- TABLA DE EVALUACIONES -->
+<div class="evaluaciones-table-container">
+
+    <table class="evaluaciones-table">
+
+        <thead>
+            <tr>
+                <th>Identificador</th>
+                <th>Empleado</th>
+                <th>Curso</th>
+                <th>Calificación</th>
+                <th>Intentos</th>
+                <th>Fecha de evaluación</th>
+                <th>Resultado</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for e in evaluaciones %}
+
+            <tr>
+
+                <td>
+                    <div class="evaluaciones-nombre">
+                        {{ e.evaluacion_id }}
+                    </div>
+
+                    <div class="evaluaciones-id">
+                        {{ e.asignacion_id }}
+                    </div>
+                </td>
+
+                <td>
+                    <div class="evaluaciones-nombre">
+                        {{ e.nombre_empleado }}
+                    </div>
+
+                    <div class="evaluaciones-id">
+                        {{ e.empleado_id }}
+                    </div>
+                </td>
+
+                <td>
+                    <div>{{ e.nombre_curso }}</div>
+
+                    <div class="evaluaciones-id">
+                        {{ e.curso_id }}
+                    </div>
+                </td>
+
+                <td>
+                    <span class="evaluaciones-calificacion">
+                        {{ e.calificacion }}
+                    </span>
+
+                    <span class="evaluaciones-id">/ 100</span>
+                </td>
+
+                <td>
+                    {{ e.intentos }}
+                </td>
+
+                <td>
+                    {% if e.fecha_evaluacion %}
+                        {{ e.fecha_evaluacion|date:"d/m/Y" }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+
+                <td>
+                    <span class="evaluaciones-badge {{ e.resultado }}">
+                        {{ e.resultado|cut:"_"|title }}
+                    </span>
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="7" class="evaluaciones-empty">
+                    No se encontraron evaluaciones.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+
+    <!-- PAGINACIÓN -->
+    <div class="evaluaciones-pagination">
+
+        <span>
+            Mostrando {{ evaluaciones|length }} de
+            {{ total_resultados }} resultados |
+            Página {{ pagina_actual }} de {{ total_paginas }}
+        </span>
+
+        <div>
+
+            {% if tiene_anterior %}
+
+            <a href="?q={{ busqueda|urlencode }}&resultado={{ resultado_filtro|urlencode }}&page={{ pagina_anterior }}">
+                Anterior
+            </a>
+
+            {% endif %}
+
+            {% if tiene_siguiente %}
+
+            <a href="?q={{ busqueda|urlencode }}&resultado={{ resultado_filtro|urlencode }}&page={{ pagina_siguiente }}">
+                Siguiente
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,596 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}TrainingAI | Gestión de capacitaciones{% endblock %}
+
+{% block encabezado %}Gestión de capacitaciones{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ESTADÍSTICAS */
+    .cap-stats {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 15px !important;
+        width: 100% !important;
+        margin-bottom: 25px;
+    }
+
+    .cap-stat {
+        box-sizing: border-box;
+        min-width: 0;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px #172b4d0b;
+    }
+
+    .cap-stat small {
+        color: #8491a3;
+        font-size: 12px;
+    }
+
+    .cap-stat h2 {
+        margin-top: 9px;
+        font-size: 25px;
+        color: #172b4d;
+    }
+
+    /* BOTONES */
+    .cap-btn {
+        display: inline-block;
+        padding: 11px 16px;
+        border: none;
+        border-radius: 8px;
+        background: #172b4d;
+        color: white;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 13px;
+    }
+
+    .cap-btn:hover {
+        background: #29466e;
+    }
+
+    .cap-btn-clear {
+        background: #e9eef5;
+        color: #34445a;
+    }
+
+    .cap-btn-clear:hover {
+        background: #dce3eb;
+    }
+
+    /* FILTROS */
+    .cap-filters {
+        box-sizing: border-box;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        width: 100%;
+    }
+
+    .cap-filters input,
+    .cap-filters select {
+        padding: 11px 13px;
+        border: 1px solid #dce3eb;
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        background: white;
+    }
+
+    .cap-filters input:focus,
+    .cap-filters select:focus {
+        border-color: #48c6a8;
+    }
+
+    .cap-search {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    /* TABLA */
+    .cap-table-container {
+        box-sizing: border-box;
+        background: white;
+        border-radius: 12px;
+        overflow-x: auto;
+        box-shadow: 0 3px 12px #172b4d0b;
+        width: 100%;
+    }
+
+    .cap-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1050px;
+    }
+
+    .cap-table th {
+        background: #f7f9fc;
+        color: #64748b;
+        text-align: left;
+        padding: 15px 12px;
+        font-size: 12px;
+    }
+
+    .cap-table td {
+        padding: 15px 12px;
+        border-top: 1px solid #edf0f4;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .cap-id {
+        color: #64748b;
+        font-size: 11px;
+    }
+
+    .cap-nombre {
+        font-weight: 600;
+        color: #24364b;
+    }
+
+    /* ESTADOS */
+    .cap-badge {
+        display: inline-block;
+        padding: 6px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .cap-badge.completada {
+        background: #d9f5e9;
+        color: #16734d;
+    }
+
+    .cap-badge.en_progreso {
+        background: #dcecff;
+        color: #2363a5;
+    }
+
+    .cap-badge.pendiente {
+        background: #fff0d3;
+        color: #956300;
+    }
+
+    .cap-badge.vencida {
+        background: #ffe0e0;
+        color: #a33131;
+    }
+
+    /* AVANCE */
+    .cap-avance {
+        width: 110px;
+        height: 7px;
+        background: #e9edf2;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 6px;
+    }
+
+    .cap-avance div {
+        height: 100%;
+        background: #48c6a8;
+    }
+
+    /* FORMULARIO DE ACTUALIZACIÓN */
+    .cap-form-edicion {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 150px;
+    }
+
+    .cap-form-edicion input,
+    .cap-form-edicion select {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 7px;
+        font-size: 12px;
+        border: 1px solid #dce3eb;
+        border-radius: 8px;
+    }
+
+    .cap-form-edicion button {
+        padding: 8px;
+        background: #218b75;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .cap-form-edicion button:hover {
+        background: #176c5b;
+    }
+
+    /* MENSAJES */
+    .cap-mensaje {
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        font-size: 14px;
+    }
+
+    .cap-mensaje.exito {
+        background: #d9f5e9;
+        color: #16734d;
+    }
+
+    .cap-mensaje.error {
+        background: #ffe0e0;
+        color: #a33131;
+    }
+
+    /* PAGINACIÓN */
+    .cap-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        color: #64748b;
+        font-size: 13px;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .cap-pagination a {
+        display: inline-block;
+        padding: 9px 13px;
+        margin-left: 5px;
+        border-radius: 7px;
+        background: #172b4d;
+        color: white;
+        text-decoration: none;
+    }
+
+    .cap-pagination a:hover {
+        background: #29466e;
+    }
+
+    .cap-empty {
+        text-align: center;
+        padding: 35px !important;
+        color: #8491a3;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1200px) {
+        .cap-stats {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }
+    }
+
+    @media (max-width: 900px) {
+        .cap-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+    }
+
+    @media (max-width: 450px) {
+        .cap-stats {
+            grid-template-columns: 1fr !important;
+        }
+
+        .cap-filters {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .cap-search {
+            min-width: 0;
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- DESCRIPCIÓN Y ACCESO A CURSOS -->
+<div style="margin-bottom: 25px;">
+
+    <p style="color: #8491a3; font-size: 14px;">
+        Consulta, supervisa y actualiza las capacitaciones de los empleados.
+    </p>
+
+    <div style="margin-top: 16px;">
+        <a href="{% url 'cursos' %}" class="cap-btn">
+            Volver a cursos
+        </a>
+    </div>
+
+</div>
+
+
+<!-- MENSAJES -->
+{% if mensaje %}
+<div class="cap-mensaje {{ tipo_mensaje }}">
+    {{ mensaje }}
+</div>
+{% endif %}
+
+
+<!-- ESTADÍSTICAS -->
+<div
+    class="cap-stats"
+    style="
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 15px !important;
+        width: 100% !important;
+        margin-bottom: 25px;
+    "
+>
+
+    <div class="cap-stat">
+        <small>Total de capacitaciones</small>
+        <h2>{{ total_capacitaciones }}</h2>
+    </div>
+
+    <div class="cap-stat">
+        <small>Completadas</small>
+        <h2>{{ total_completadas }}</h2>
+    </div>
+
+    <div class="cap-stat">
+        <small>En progreso</small>
+        <h2>{{ total_en_progreso }}</h2>
+    </div>
+
+    <div class="cap-stat">
+        <small>Pendientes</small>
+        <h2>{{ total_pendientes }}</h2>
+    </div>
+
+    <div class="cap-stat">
+        <small>Vencidas</small>
+        <h2>{{ total_vencidas }}</h2>
+    </div>
+
+</div>
+
+
+<!-- BUSCADOR Y FILTROS -->
+<form method="GET" class="cap-filters">
+
+    <input
+        class="cap-search"
+        type="text"
+        name="q"
+        placeholder="Buscar empleado, curso o identificador..."
+        value="{{ busqueda }}"
+    >
+
+    <select name="estado">
+
+        <option value="">Todos los estados</option>
+
+        <option value="completada"
+            {% if estado_filtro == "completada" %}selected{% endif %}>
+            Completadas
+        </option>
+
+        <option value="en_progreso"
+            {% if estado_filtro == "en_progreso" %}selected{% endif %}>
+            En progreso
+        </option>
+
+        <option value="pendiente"
+            {% if estado_filtro == "pendiente" %}selected{% endif %}>
+            Pendientes
+        </option>
+
+        <option value="vencida"
+            {% if estado_filtro == "vencida" %}selected{% endif %}>
+            Vencidas
+        </option>
+
+    </select>
+
+    <button type="submit" class="cap-btn">
+        Buscar
+    </button>
+
+    <a href="{% url 'capacitaciones' %}"
+       class="cap-btn cap-btn-clear">
+        Limpiar
+    </a>
+
+</form>
+
+
+<!-- TABLA DE CAPACITACIONES -->
+<div class="cap-table-container">
+
+    <table class="cap-table">
+
+        <thead>
+            <tr>
+                <th>Identificador</th>
+                <th>Empleado</th>
+                <th>Curso</th>
+                <th>Asignación</th>
+                <th>Fecha límite</th>
+                <th>Estado</th>
+                <th>Avance</th>
+                <th>Actualizar</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for c in capacitaciones %}
+
+            <tr>
+
+                <td>
+                    <div class="cap-nombre">
+                        {{ c.asignacion_id }}
+                    </div>
+
+                    <div class="cap-id">
+                        {{ c.empleado_id }}
+                    </div>
+                </td>
+
+                <td>
+                    {{ c.nombre_empleado }}
+                </td>
+
+                <td>
+                    {{ c.nombre_curso }}
+
+                    <div class="cap-id">
+                        {{ c.curso_id }}
+                    </div>
+                </td>
+
+                <td>
+                    {% if c.fecha_asignacion %}
+                        {{ c.fecha_asignacion|date:"d/m/Y" }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if c.fecha_limite %}
+                        {{ c.fecha_limite|date:"d/m/Y" }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+
+                <td>
+                    <span class="cap-badge {{ c.estado }}">
+                        {{ c.estado|title }}
+                    </span>
+                </td>
+
+                <td>
+                    {{ c.porcentaje_avance }}%
+
+                    <div class="cap-avance">
+                        <div style="width: {{ c.porcentaje_avance }}%;"></div>
+                    </div>
+                </td>
+
+                <td>
+
+                    <form method="POST" class="cap-form-edicion">
+
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="accion"
+                            value="actualizar"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="asignacion_id"
+                            value="{{ c.asignacion_id }}"
+                        >
+
+                        <select name="estado" required>
+
+                            <option value="pendiente"
+                                {% if c.estado == "pendiente" %}selected{% endif %}>
+                                Pendiente
+                            </option>
+
+                            <option value="en_progreso"
+                                {% if c.estado == "en_progreso" %}selected{% endif %}>
+                                En progreso
+                            </option>
+
+                            <option value="completada"
+                                {% if c.estado == "completada" %}selected{% endif %}>
+                                Completada
+                            </option>
+
+                            <option value="vencida"
+                                {% if c.estado == "vencida" %}selected{% endif %}>
+                                Vencida
+                            </option>
+
+                        </select>
+
+                        <input
+                            type="number"
+                            name="porcentaje_avance"
+                            min="0"
+                            max="100"
+                            value="{{ c.porcentaje_avance }}"
+                            required
+                        >
+
+                        <button type="submit">
+                            Guardar cambios
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="8" class="cap-empty">
+                    No se encontraron capacitaciones.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+
+    <!-- PAGINACIÓN -->
+    <div class="cap-pagination">
+
+        <span>
+            Mostrando {{ capacitaciones|length }} de {{ total_resultados }}
+            resultados | Página {{ pagina_actual }} de {{ total_paginas }}
+        </span>
+
+        <div>
+
+            {% if tiene_anterior %}
+
+            <a href="?q={{ busqueda|urlencode }}&estado={{ estado_filtro|urlencode }}&page={{ pagina_anterior }}">
+                Anterior
+            </a>
+
+            {% endif %}
+
+            {% if tiene_siguiente %}
+
+            <a href="?q={{ busqueda|urlencode }}&estado={{ estado_filtro|urlencode }}&page={{ pagina_siguiente }}">
+                Siguiente
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

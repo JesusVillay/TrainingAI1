@@ -1,0 +1,583 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}TrainingAI | Gestión de cursos{% endblock %}
+{% block encabezado %}Gestión de cursos{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+        color: #172b4d;
+        font-size: 26px;
+        margin-bottom: 7px;
+    }
+
+    .page-header p {
+        color: #8491a3;
+        font-size: 14px;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .stat {
+        background: white;
+        border: 1px solid #e9eef4;
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 4px 15px #172b4d0b;
+    }
+
+    .stat span {
+        color: #8390a1;
+        font-size: 13px;
+    }
+
+    .stat strong {
+        display: block;
+        margin-top: 9px;
+        font-size: 29px;
+        color: #172b4d;
+    }
+
+    .panel {
+        background: white;
+        padding: 24px;
+        border-radius: 13px;
+        border: 1px solid #e9eef4;
+        box-shadow: 0 4px 15px #172b4d0b;
+        margin-bottom: 22px;
+    }
+
+    .panel h2 {
+        font-size: 18px;
+        color: #263c59;
+        margin-bottom: 20px;
+    }
+
+    .panel-description {
+        color: #8491a3;
+        margin-bottom: 16px;
+        font-size: 14px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .field.full {
+        grid-column: 1 / -1;
+    }
+
+    .field label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #526174;
+    }
+
+    .field input,
+    .field select,
+    .field textarea,
+    .filters input,
+    .filters select {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #dce3ec;
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        background: white;
+        color: #34495e;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus,
+    .filters input:focus,
+    .filters select:focus {
+        border-color: #48c6a8;
+        box-shadow: 0 0 0 3px rgba(72,198,168,.10);
+    }
+
+    .field textarea {
+        resize: vertical;
+        min-height: 85px;
+    }
+
+    .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        border: none;
+        border-radius: 8px;
+        padding: 11px 17px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .btn-primary {
+        background: #48c6a8;
+        color: #172b4d;
+    }
+
+    .btn-primary:hover {
+        background: #36ad91;
+    }
+
+    .btn-secondary {
+        background: #e9eef4;
+        color: #42536a;
+    }
+
+    .btn-secondary:hover {
+        background: #dce4ed;
+    }
+
+    .btn-danger {
+        background: #df6670;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #c84e59;
+    }
+
+    .message {
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .message.exito {
+        background: #e5f7f1;
+        color: #187b63;
+    }
+
+    .message.error {
+        background: #fdebed;
+        color: #a83240;
+    }
+
+    .filters {
+        display: grid;
+        grid-template-columns: 2fr 1fr auto;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 750px;
+    }
+
+    th, td {
+        padding: 14px 12px;
+        text-align: left;
+        border-bottom: 1px solid #edf0f4;
+        font-size: 13px;
+    }
+
+    th {
+        color: #8390a1;
+        font-weight: 600;
+        background: #f8fafc;
+    }
+
+    td {
+        color: #435269;
+    }
+
+    tbody tr:hover {
+        background: #f8fbfc;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        background: #eaf2fb;
+        color: #4775a8;
+    }
+
+    .badge.activo {
+        background: #e5f7f1;
+        color: #187b63;
+    }
+
+    .badge.inactivo {
+        background: #fdebed;
+        color: #a83240;
+    }
+
+    .table-actions {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+    }
+
+    .table-actions form {
+        margin: 0;
+    }
+
+    .table-actions .btn {
+        padding: 7px 10px;
+        font-size: 12px;
+    }
+
+    .empty {
+        text-align: center;
+        padding: 30px;
+        color: #8996a3;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        align-items: center;
+        margin-top: 22px;
+        font-size: 13px;
+        flex-wrap: wrap;
+    }
+
+    .pagination a {
+        text-decoration: none;
+    }
+
+    .footer {
+        text-align: center;
+        margin-top: 30px;
+        color: #98a3b2;
+        font-size: 12px;
+    }
+
+    @media(max-width: 900px) {
+        .stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width: 650px) {
+        .stats,
+        .form-grid,
+        .filters {
+            grid-template-columns: 1fr;
+        }
+
+        .field.full {
+            grid-column: auto;
+        }
+
+        .panel {
+            padding: 17px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Gestión de cursos</h1>
+    <p>Administra el catálogo de cursos de capacitación.</p>
+</div>
+
+{% if mensaje %}
+    <div class="message {{ tipo_mensaje }}">
+        {{ mensaje }}
+    </div>
+{% endif %}
+
+<section class="panel">
+    <h2>Administración de capacitación</h2>
+
+    <p class="panel-description">
+        Consulta y actualiza las asignaciones y el avance
+        de capacitación de los empleados.
+    </p>
+
+    <a href="{% url 'capacitaciones' %}" class="btn btn-primary">
+        Gestión de capacitaciones
+    </a>
+</section>
+
+<section class="stats">
+
+    <div class="stat">
+        <span>Cursos encontrados</span>
+        <strong>{{ total_cursos }}</strong>
+    </div>
+
+    <div class="stat">
+        <span>Categorías disponibles</span>
+        <strong>{{ categorias|length }}</strong>
+    </div>
+
+    <div class="stat">
+        <span>Página actual</span>
+        <strong>{{ pagina_actual }} / {{ total_paginas }}</strong>
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h2>
+        {% if curso_editar %}
+            Editar curso {{ curso_editar.curso_id }}
+        {% else %}
+            Registrar nuevo curso
+        {% endif %}
+    </h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="guardar">
+
+        {% if curso_editar %}
+            <input type="hidden" name="curso_id"
+                   value="{{ curso_editar.curso_id }}">
+        {% endif %}
+
+        <div class="form-grid">
+
+            <div class="field full">
+                <label>Nombre del curso *</label>
+                <input type="text" name="nombre" required
+                       value="{{ curso_editar.nombre|default:'' }}"
+                       placeholder="Ej. Inducción empresarial">
+            </div>
+
+            <div class="field">
+                <label>Categoría *</label>
+                <input type="text" name="categoria" list="listaCategorias"
+                       required value="{{ curso_editar.categoria|default:'' }}"
+                       placeholder="Selecciona o escribe una categoría">
+
+                <datalist id="listaCategorias">
+                    {% for categoria in categorias %}
+                        <option value="{{ categoria }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <div class="field">
+                <label>Duración en horas *</label>
+                <input type="number" name="duracion_horas" min="1"
+                       required value="{{ curso_editar.duracion_horas|default:10 }}">
+            </div>
+
+            <div class="field">
+                <label>Prioridad</label>
+                <select name="prioridad">
+                    <option value="baja"
+                        {% if curso_editar.prioridad == "baja" %}selected{% endif %}>
+                        Baja
+                    </option>
+                    <option value="media"
+                        {% if curso_editar.prioridad == "media" %}selected{% endif %}>
+                        Media
+                    </option>
+                    <option value="alta"
+                        {% if curso_editar.prioridad == "alta" %}selected{% endif %}>
+                        Alta
+                    </option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Estado</label>
+                <select name="estado">
+                    <option value="activo"
+                        {% if not curso_editar or curso_editar.estado == "activo" %}selected{% endif %}>
+                        Activo
+                    </option>
+                    <option value="inactivo"
+                        {% if curso_editar.estado == "inactivo" %}selected{% endif %}>
+                        Inactivo
+                    </option>
+                </select>
+            </div>
+
+            <div class="field full">
+                <label>Descripción</label>
+                <textarea name="descripcion"
+                          placeholder="Describe el contenido del curso">{{ curso_editar.descripcion|default:'' }}</textarea>
+            </div>
+
+            <div class="field full">
+                <label>Prerrequisitos</label>
+                <input type="text" name="prerequisitos"
+                       value="{{ curso_editar.prerequisitos|join:', '|default:'' }}"
+                       placeholder="Ej. CUR-001, CUR-002">
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-primary" type="submit">
+                {% if curso_editar %}Guardar cambios{% else %}Registrar curso{% endif %}
+            </button>
+
+            {% if curso_editar %}
+                <a href="{% url 'cursos' %}" class="btn btn-secondary">
+                    Cancelar edición
+                </a>
+            {% endif %}
+        </div>
+    </form>
+
+</section>
+
+<section class="panel">
+
+    <h2>Catálogo de cursos</h2>
+
+    <form method="GET" class="filters">
+        <input type="text" name="q" value="{{ busqueda }}"
+               placeholder="Buscar por ID, nombre o descripción">
+
+        <select name="categoria">
+            <option value="">Todas las categorías</option>
+
+            {% for categoria in categorias %}
+                <option value="{{ categoria }}"
+                    {% if categoria_filtro == categoria %}selected{% endif %}>
+                    {{ categoria }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn btn-primary">
+            Buscar
+        </button>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Duración</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for curso in cursos %}
+                    <tr>
+                        <td>{{ curso.curso_id }}</td>
+                        <td>{{ curso.nombre }}</td>
+                        <td>{{ curso.categoria }}</td>
+                        <td>{{ curso.duracion_horas }} horas</td>
+                        <td>{{ curso.prioridad|capfirst }}</td>
+
+                        <td>
+                            <span class="badge {% if curso.estado == 'activo' %}activo{% else %}inactivo{% endif %}">
+                                {{ curso.estado|capfirst }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="table-actions">
+
+                                <a class="btn btn-secondary"
+                                   href="?editar={{ curso.curso_id }}">
+                                    Editar
+                                </a>
+
+                                <form method="POST"
+                                      onsubmit="return confirm('¿Seguro que deseas eliminar este curso?');">
+                                    {% csrf_token %}
+
+                                    <input type="hidden" name="accion"
+                                           value="eliminar">
+
+                                    <input type="hidden" name="curso_id"
+                                           value="{{ curso.curso_id }}">
+
+                                    <button type="submit" class="btn btn-danger">
+                                        Eliminar
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty">
+                            No se encontraron cursos.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination">
+
+        {% if tiene_anterior %}
+            <a class="btn btn-secondary"
+               href="?q={{ busqueda|urlencode }}&categoria={{ categoria_filtro|urlencode }}&page={{ pagina_anterior }}">
+                Anterior
+            </a>
+        {% endif %}
+
+        <span>
+            Página {{ pagina_actual }} de {{ total_paginas }}
+        </span>
+
+        {% if tiene_siguiente %}
+            <a class="btn btn-secondary"
+               href="?q={{ busqueda|urlencode }}&categoria={{ categoria_filtro|urlencode }}&page={{ pagina_siguiente }}">
+                Siguiente
+            </a>
+        {% endif %}
+
+    </div>
+
+</section>
+
+<footer class="footer">
+    TrainingAI © 2026 | Gestión y seguimiento de capacitación
+</footer>
+
+{% endblock %}

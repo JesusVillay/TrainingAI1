@@ -1,0 +1,1151 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}TrainingAI | Optimización del calendario{% endblock %}
+{% block encabezado %}Optimización del calendario{% endblock %}
+
+{% block extra_css %}
+<style>
+    .calendario-container {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .hero-calendario {
+        padding: 30px;
+        border-radius: 18px;
+        color: white;
+        background: linear-gradient(120deg, #20384e, #376b78);
+    }
+
+    .hero-calendario h2 {
+        margin: 0 0 10px;
+        font-size: 25px;
+    }
+
+    .hero-calendario p {
+        margin: 0;
+        max-width: 850px;
+        color: #e1edf0;
+        line-height: 1.7;
+        font-size: 14px;
+    }
+
+    .panel {
+        background: white;
+        border: 1px solid #e6edf3;
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 5px 18px rgba(23, 43, 77, .04);
+    }
+
+    .panel-titulo {
+        color: #20384e;
+        font-size: 19px;
+        margin: 0 0 8px;
+    }
+
+    .panel-descripcion {
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0 0 22px;
+    }
+
+    .campo {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .campo label {
+        color: #40536a;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .campo input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px 14px;
+        border: 1px solid #d9e2ec;
+        border-radius: 9px;
+        background: white;
+        color: #263746;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .campo input:focus {
+        border-color: #438d7d;
+        box-shadow: 0 0 0 3px rgba(67, 141, 125, .12);
+    }
+
+    .btn-principal {
+        border: none;
+        border-radius: 9px;
+        padding: 13px 19px;
+        background: #438d7d;
+        color: white;
+        font-weight: 700;
+        font-size: 12px;
+        cursor: pointer;
+        transition: .2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .btn-principal:hover {
+        background: #327464;
+        transform: translateY(-1px);
+    }
+
+    .btn-secundario {
+        background: #376b78;
+    }
+
+    .btn-secundario:hover {
+        background: #285663;
+    }
+
+    .btn-claro {
+        background: #edf3f6;
+        color: #40536a;
+    }
+
+    .btn-claro:hover {
+        background: #dce9ed;
+    }
+
+    .busqueda-grid {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 13px;
+        align-items: end;
+    }
+
+    .configuracion-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 15px;
+        align-items: end;
+    }
+
+    .tabla-contenedor {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .tabla-empleados {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    .tabla-empleados th {
+        padding: 14px 12px;
+        background: #f5f8fa;
+        color: #526579;
+        font-size: 11px;
+        text-align: left;
+        font-weight: 750;
+        border-bottom: 1px solid #e6edf3;
+        white-space: nowrap;
+    }
+
+    .tabla-empleados td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #edf1f4;
+        color: #40536a;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .tabla-empleados tr:hover td {
+        background: #fafcfd;
+    }
+
+    .empleado-nombre {
+        color: #20384e;
+        font-weight: 700;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .empleado-numero {
+        color: #8a99a9;
+        font-size: 10px;
+    }
+
+    .btn-tabla {
+        display: inline-block;
+        padding: 9px 12px;
+        border-radius: 7px;
+        background: #e1f2ec;
+        color: #287461;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .btn-tabla:hover {
+        background: #cce9df;
+    }
+
+    .paginacion {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .paginacion-info {
+        color: #718096;
+        font-size: 12px;
+    }
+
+    .paginacion a {
+        padding: 8px 12px;
+        border-radius: 7px;
+        background: #edf3f6;
+        color: #40536a;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .empleado-panel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 18px;
+        border: 1px solid #dcece7;
+        border-radius: 12px;
+        background: #f4faf8;
+        margin-bottom: 22px;
+    }
+
+    .empleado-datos h4 {
+        color: #20384e;
+        margin: 0 0 6px;
+        font-size: 16px;
+    }
+
+    .empleado-datos p {
+        color: #718096;
+        font-size: 12px;
+        margin: 0;
+        line-height: 1.7;
+    }
+
+    .departamento-etiqueta {
+        display: inline-block;
+        padding: 8px 13px;
+        border-radius: 20px;
+        color: #287461;
+        background: #e0f1eb;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .indicadores {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .indicador {
+        padding: 19px;
+        border: 1px solid #e6edf3;
+        border-radius: 13px;
+        background: white;
+        box-shadow: 0 5px 18px rgba(23, 43, 77, .035);
+    }
+
+    .indicador span {
+        display: block;
+        color: #718096;
+        font-size: 12px;
+        margin-bottom: 11px;
+    }
+
+    .indicador strong {
+        display: block;
+        color: #20384e;
+        font-size: 27px;
+        font-weight: 750;
+    }
+
+    .indicador small {
+        display: block;
+        color: #8a99a9;
+        font-size: 11px;
+        margin-top: 7px;
+    }
+
+    .indicador.verde {
+        border-bottom: 4px solid #438d7d;
+    }
+
+    .indicador.azul {
+        border-bottom: 4px solid #4385ad;
+    }
+
+    .indicador.morado {
+        border-bottom: 4px solid #8879b2;
+    }
+
+    .indicador.naranja {
+        border-bottom: 4px solid #d69a55;
+    }
+
+    .comparacion {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .comparacion-card {
+        padding: 22px;
+        border: 1px solid #e6edf3;
+        border-radius: 13px;
+        background: #fafcfd;
+    }
+
+    .comparacion-card.optimizado {
+        background: #f2faf7;
+        border-color: #d5ebe2;
+    }
+
+    .comparacion-card span {
+        color: #718096;
+        font-size: 12px;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    .comparacion-card strong {
+        color: #20384e;
+        font-size: 25px;
+        display: block;
+    }
+
+    .comparacion-card small {
+        color: #8a99a9;
+        display: block;
+        margin-top: 8px;
+        font-size: 11px;
+    }
+
+    .mejora {
+        padding: 18px;
+        margin-top: 16px;
+        border-radius: 12px;
+        background: #e5f4ee;
+        color: #287461;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .mejora strong {
+        font-size: 22px;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .semana-card {
+        border: 1px solid #e6edf3;
+        border-radius: 13px;
+        overflow: hidden;
+        margin-bottom: 15px;
+        background: white;
+    }
+
+    .semana-cabecera {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 16px 19px;
+        background: #f5f8fa;
+        border-bottom: 1px solid #e6edf3;
+    }
+
+    .semana-cabecera h4 {
+        color: #20384e;
+        margin: 0 0 5px;
+        font-size: 14px;
+    }
+
+    .semana-cabecera p {
+        color: #718096;
+        font-size: 11px;
+        margin: 0;
+    }
+
+    .horas-etiqueta {
+        color: #287461;
+        background: #e0f1eb;
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 750;
+    }
+
+    .barra-fondo {
+        height: 7px;
+        background: #e7edf0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 12px;
+        max-width: 260px;
+    }
+
+    .barra-progreso {
+        height: 100%;
+        background: #438d7d;
+        border-radius: 10px;
+    }
+
+    .sesiones-lista {
+        padding: 10px 18px;
+    }
+
+    .sesion {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 0;
+        border-bottom: 1px solid #edf1f4;
+    }
+
+    .sesion:last-child {
+        border-bottom: none;
+    }
+
+    .sesion-info {
+        min-width: 0;
+    }
+
+    .sesion-info strong {
+        display: block;
+        color: #20384e;
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .sesion-info small {
+        display: block;
+        color: #718096;
+        font-size: 11px;
+        line-height: 1.7;
+    }
+
+    .sesion-horas {
+        flex-shrink: 0;
+        color: #376b78;
+        font-size: 13px;
+        font-weight: 750;
+    }
+
+    .etiqueta {
+        display: inline-block;
+        padding: 5px 8px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        margin-right: 5px;
+    }
+
+    .prioridad-alta {
+        color: #a33e3e;
+        background: #fdeaea;
+    }
+
+    .prioridad-media {
+        color: #95621f;
+        background: #fff2dc;
+    }
+
+    .prioridad-baja {
+        color: #287461;
+        background: #e0f1eb;
+    }
+
+    .etiqueta-prerrequisito {
+        color: #65549a;
+        background: #eeeafd;
+    }
+
+    .alerta {
+        padding: 16px 18px;
+        border-radius: 11px;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 15px;
+    }
+
+    .alerta-error {
+        color: #9b3d3d;
+        background: #fff0f0;
+        border: 1px solid #f4d1d1;
+    }
+
+    .alerta-info {
+        color: #526579;
+        background: #f1f6f9;
+        border: 1px solid #dce7ed;
+    }
+
+    .alerta-advertencia {
+        color: #805b20;
+        background: #fff8e9;
+        border: 1px solid #f0dfb9;
+    }
+
+    .vacio {
+        text-align: center;
+        padding: 30px 15px;
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .separador {
+        border: none;
+        border-top: 1px solid #edf1f4;
+        margin: 23px 0;
+    }
+
+    @media (max-width: 900px) {
+        .indicadores {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 650px) {
+        .panel {
+            padding: 18px;
+        }
+
+        .hero-calendario {
+            padding: 23px;
+        }
+
+        .busqueda-grid,
+        .configuracion-grid,
+        .comparacion {
+            grid-template-columns: 1fr;
+        }
+
+        .indicadores {
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .indicador {
+            padding: 14px;
+        }
+
+        .indicador strong {
+            font-size: 22px;
+        }
+
+        .sesion {
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="calendario-container">
+
+    <section class="hero-calendario">
+        <h2>Optimización del calendario de capacitación</h2>
+        <p>
+            Organización de las actividades de capacitación de acuerdo
+            con su prioridad, duración, fechas límite y requisitos previos.
+            La planificación distribuye las sesiones conforme a la
+            disponibilidad semanal establecida.
+        </p>
+    </section>
+
+
+    <!-- BÚSQUEDA DE EMPLEADOS -->
+
+    <section class="panel">
+
+        <h3 class="panel-titulo">Seleccionar empleado</h3>
+
+        <p class="panel-descripcion">
+            Localice al empleado para consultar sus asignaciones
+            y generar una propuesta de planificación.
+        </p>
+
+        <form method="get"
+              action="{% url 'optimizacion_calendario' %}"
+              class="busqueda-grid">
+
+            <div class="campo">
+                <label for="q">Número, nombre o departamento</label>
+
+                <input
+                    type="text"
+                    id="q"
+                    name="q"
+                    value="{{ busqueda }}"
+                    placeholder="Ej. EMP-0001, Ana o Sistemas"
+                >
+            </div>
+
+            <button type="submit" class="btn-principal">
+                Buscar empleados
+            </button>
+
+        </form>
+
+        {% if empleados %}
+
+            <hr class="separador">
+
+            <div class="tabla-contenedor">
+
+                <table class="tabla-empleados">
+
+                    <thead>
+                        <tr>
+                            <th>Empleado</th>
+                            <th>Departamento</th>
+                            <th>Puesto</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for empleado_item in empleados %}
+
+                            <tr>
+                                <td>
+                                    <span class="empleado-nombre">
+                                        {{ empleado_item.nombre|default:"Sin nombre" }}
+                                        {{ empleado_item.apellido|default:"" }}
+                                    </span>
+
+                                    <span class="empleado-numero">
+                                        {{ empleado_item.numero_empleado }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ empleado_item.departamento|default:"Sin departamento" }}
+                                </td>
+
+                                <td>
+                                    {{ empleado_item.puesto|default:"Sin puesto" }}
+                                </td>
+
+                                <td>
+                                    <a
+                                        class="btn-tabla"
+                                        href="{% url 'optimizacion_calendario' %}?empleado={{ empleado_item.numero_empleado|urlencode }}&horas_semanales={{ horas_semanales }}"
+                                    >
+                                        Seleccionar
+                                    </a>
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% if empleados.paginator.num_pages > 1 %}
+
+                <div class="paginacion">
+
+                    <span class="paginacion-info">
+                        Página {{ empleados.number }}
+                        de {{ empleados.paginator.num_pages }}
+                    </span>
+
+                    <div>
+                        {% if empleados.has_previous %}
+                            <a href="?q={{ busqueda|urlencode }}&pagina={{ empleados.previous_page_number }}">
+                                Anterior
+                            </a>
+                        {% endif %}
+
+                        {% if empleados.has_next %}
+                            <a href="?q={{ busqueda|urlencode }}&pagina={{ empleados.next_page_number }}">
+                                Siguiente
+                            </a>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        {% elif busqueda %}
+
+            <div class="vacio">
+                No se encontraron empleados con los datos proporcionados.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    {% if empleado_seleccionado %}
+
+        <!-- INFORMACIÓN DEL EMPLEADO -->
+
+        <section class="panel">
+
+            <div class="empleado-panel">
+
+                <div class="empleado-datos">
+
+                    <h4>{{ empleado_nombre }}</h4>
+
+                    <p>
+                        Número de empleado: {{ empleado_id }}
+                        <br>
+                        Departamento: {{ empleado_departamento }}
+                        {% if empleado_seleccionado.puesto %}
+                            <br>
+                            Puesto: {{ empleado_seleccionado.puesto }}
+                        {% endif %}
+                    </p>
+
+                </div>
+
+                <span class="departamento-etiqueta">
+                    Empleado seleccionado
+                </span>
+
+            </div>
+
+
+            <h3 class="panel-titulo">Configuración de disponibilidad</h3>
+
+            <p class="panel-descripcion">
+                Establezca el tiempo semanal que podrá destinarse
+                a las actividades de capacitación.
+            </p>
+
+            <form method="get"
+                  action="{% url 'optimizacion_calendario' %}"
+                  class="configuracion-grid">
+
+                <input
+                    type="hidden"
+                    name="empleado"
+                    value="{{ empleado_id }}"
+                >
+
+                <div class="campo">
+                    <label for="horas_semanales">
+                        Horas disponibles por semana
+                    </label>
+
+                    <input
+                        type="number"
+                        id="horas_semanales"
+                        name="horas_semanales"
+                        min="1"
+                        max="40"
+                        step="0.5"
+                        value="{{ horas_semanales }}"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label>Asignaciones registradas</label>
+                    <input
+                        type="text"
+                        value="{{ total_asignaciones }}"
+                        readonly
+                    >
+                </div>
+
+                <button type="submit" class="btn-principal">
+                    Generar calendario
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- INDICADORES -->
+
+        <section class="indicadores">
+
+            <div class="indicador azul">
+                <span>Asignaciones registradas</span>
+                <strong>{{ total_asignaciones }}</strong>
+                <small>Historial de capacitación</small>
+            </div>
+
+            <div class="indicador naranja">
+                <span>Capacitaciones pendientes</span>
+                <strong>{{ total_pendientes }}</strong>
+                <small>Por atender o concluir</small>
+            </div>
+
+            <div class="indicador verde">
+                <span>Capacitaciones completadas</span>
+                <strong>{{ total_completadas }}</strong>
+                <small>Registradas como finalizadas</small>
+            </div>
+
+            <div class="indicador morado">
+                <span>Disponibilidad semanal</span>
+                <strong>{{ horas_semanales }}</strong>
+                <small>Horas por semana</small>
+            </div>
+
+        </section>
+
+
+        {% if mensaje_error %}
+
+            <div class="alerta alerta-error">
+                {{ mensaje_error }}
+            </div>
+
+        {% endif %}
+
+
+        {% if advertencias %}
+
+            <section class="panel">
+
+                <h3 class="panel-titulo">Observaciones de la planificación</h3>
+
+                {% for advertencia in advertencias %}
+
+                    <div class="alerta alerta-advertencia">
+                        {{ advertencia }}
+                    </div>
+
+                {% endfor %}
+
+            </section>
+
+        {% endif %}
+
+
+        {% if resultado and resultado.exito %}
+
+            <!-- COMPARACIÓN DE RESULTADOS -->
+
+            <section class="panel">
+
+                <h3 class="panel-titulo">Resultado de la planificación</h3>
+
+                <p class="panel-descripcion">
+                    Comparación entre la propuesta inicial y la
+                    planificación organizada.
+                </p>
+
+                <div class="indicadores">
+
+                    <div class="indicador azul">
+                        <span>Cursos organizados</span>
+                        <strong>{{ resultado.total_cursos }}</strong>
+                        <small>Incluye requisitos previos pendientes</small>
+                    </div>
+
+                    <div class="indicador verde">
+                        <span>Horas totales</span>
+                        <strong>{{ resultado.total_horas }}</strong>
+                        <small>Tiempo de capacitación</small>
+                    </div>
+
+                    <div class="indicador morado">
+                        <span>Duración de planificación</span>
+                        <strong>{{ resultado.total_semanas }}</strong>
+                        <small>Semanas programadas</small>
+                    </div>
+
+                    <div class="indicador naranja">
+                        <span>Sesiones programadas</span>
+                        <strong>{{ resultado.total_sesiones }}</strong>
+                        <small>Actividades distribuidas</small>
+                    </div>
+
+                </div>
+
+                <hr class="separador">
+
+                <div class="comparacion">
+
+                    <div class="comparacion-card">
+
+                        <span>Planificación inicial</span>
+
+                        <strong>
+                            {{ resultado.costo_inicial|floatformat:2 }}
+                        </strong>
+
+                        <small>
+                            Costo de la distribución inicial
+                        </small>
+
+                    </div>
+
+                    <div class="comparacion-card optimizado">
+
+                        <span>Planificación organizada</span>
+
+                        <strong>
+                            {{ resultado.costo_optimizado|floatformat:2 }}
+                        </strong>
+
+                        <small>
+                            Costo de la distribución propuesta
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div class="mejora">
+
+                    <strong>
+                        {{ resultado.mejora_porcentaje|floatformat:2 }}%
+                    </strong>
+
+                    Mejora del costo de planificación respecto
+                    a la propuesta inicial.
+
+                </div>
+
+                <div class="alerta alerta-info" style="margin-top:15px; margin-bottom:0;">
+                    El indicador de mejora representa una comparación
+                    del costo de planificación. No equivale directamente
+                    a una reducción de horas de capacitación.
+                </div>
+
+            </section>
+
+
+            <!-- CALENDARIO OPTIMIZADO -->
+
+            <section class="panel">
+
+                <h3 class="panel-titulo">Calendario de capacitación organizado</h3>
+
+                <p class="panel-descripcion">
+                    Distribución semanal de las actividades,
+                    respetando la disponibilidad establecida
+                    y los requisitos previos.
+                </p>
+
+
+                {% for semana in calendario_optimizado %}
+
+                    <div class="semana-card">
+
+                        <div class="semana-cabecera">
+
+                            <div>
+                                <h4>Semana {{ semana.numero_semana }}</h4>
+
+                                <p>
+                                    Inicio: {{ semana.fecha_inicio }}
+                                </p>
+
+                                <div class="barra-fondo">
+
+                                    {% widthratio semana.horas_programadas semana.horas_disponibles 100 as porcentaje_horas %}
+
+                                    <div
+                                        class="barra-progreso"
+                                        style="width:{{ porcentaje_horas }}%;"
+                                    ></div>
+
+                                </div>
+
+                            </div>
+
+                            <span class="horas-etiqueta">
+                                {{ semana.horas_programadas|floatformat:1 }}
+                                / {{ semana.horas_disponibles|floatformat:1 }} horas
+                            </span>
+
+                        </div>
+
+
+                        <div class="sesiones-lista">
+
+                            {% for curso in semana.cursos %}
+
+                                <div class="sesion">
+
+                                    <div class="sesion-info">
+
+                                        <strong>
+                                            {{ curso.nombre }}
+                                        </strong>
+
+                                        <small>
+                                            {{ curso.curso_id }}
+                                            · Fecha programada:
+                                            {{ curso.fecha_programada }}
+                                        </small>
+
+                                        <small>
+                                            Fecha límite:
+                                            {{ curso.fecha_limite }}
+                                        </small>
+
+                                        <small>
+
+                                            {% with prioridad=curso.prioridad|lower %}
+
+                                                <span class="etiqueta
+                                                    {% if prioridad == 'alta' %}
+                                                        prioridad-alta
+                                                    {% elif prioridad == 'baja' %}
+                                                        prioridad-baja
+                                                    {% else %}
+                                                        prioridad-media
+                                                    {% endif %}
+                                                ">
+                                                    Prioridad {{ curso.prioridad }}
+                                                </span>
+
+                                            {% endwith %}
+
+                                            {% if curso.es_prerrequisito %}
+                                                <span class="etiqueta etiqueta-prerrequisito">
+                                                    Requisito previo
+                                                </span>
+                                            {% endif %}
+
+                                        </small>
+
+                                    </div>
+
+                                    <div class="sesion-horas">
+                                        {{ curso.duracion_horas|floatformat:1 }} h
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="vacio">
+                        No hay sesiones disponibles para mostrar.
+                    </div>
+
+                {% endfor %}
+
+            </section>
+
+
+            <!-- CALENDARIO INICIAL -->
+
+            <section class="panel">
+
+                <h3 class="panel-titulo">Distribución inicial</h3>
+
+                <p class="panel-descripcion">
+                    Consulta de la distribución utilizada como
+                    referencia para comparar la planificación.
+                </p>
+
+                {% for semana in calendario_inicial %}
+
+                    <div class="semana-card">
+
+                        <div class="semana-cabecera">
+
+                            <div>
+                                <h4>Semana {{ semana.numero_semana }}</h4>
+                                <p>Inicio: {{ semana.fecha_inicio }}</p>
+                            </div>
+
+                            <span class="horas-etiqueta">
+                                {{ semana.horas_programadas|floatformat:1 }}
+                                / {{ semana.horas_disponibles|floatformat:1 }} horas
+                            </span>
+
+                        </div>
+
+                        <div class="sesiones-lista">
+
+                            {% for curso in semana.cursos %}
+
+                                <div class="sesion">
+
+                                    <div class="sesion-info">
+
+                                        <strong>{{ curso.nombre }}</strong>
+
+                                        <small>
+                                            {{ curso.curso_id }}
+                                            · Fecha programada:
+                                            {{ curso.fecha_programada }}
+                                        </small>
+
+                                    </div>
+
+                                    <div class="sesion-horas">
+                                        {{ curso.duracion_horas|floatformat:1 }} h
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="vacio">
+                        No se generó una distribución inicial.
+                    </div>
+
+                {% endfor %}
+
+            </section>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

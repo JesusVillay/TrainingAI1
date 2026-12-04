@@ -1,0 +1,26 @@
+{
+    "columnas_caracteristicas": [
+        "antiguedad_dias",
+        "cursos_asignados",
+        "cursos_completados",
+        "cursos_pendientes",
+        "porcentaje_cumplimiento",
+        "dias_para_vencimiento",
+        "reprogramaciones",
+        "horas_capacitacion",
+        "asistencia_porcentaje",
+        "promedio_evaluaciones"
+    ],
+    "columna_objetivo": "riesgo_incumplimiento",
+    "umbral_clasificacion": 0.5,
+    "clases": {
+        "0": "Riesgo bajo",
+        "1": "Riesgo alto"
+    },
+    "semilla": 42,
+    "arquitectura": "CNN 1D",
+    "forma_entrada": [
+        10,
+        1
+    ]
+}

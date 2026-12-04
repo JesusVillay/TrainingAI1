@@ -1,0 +1,62 @@
+{
+    "algoritmo": "K-Means",
+    "numero_grupos": 3,
+    "total_registros": 20000,
+    "variables_utilizadas": [
+        "porcentaje_cumplimiento",
+        "cursos_pendientes",
+        "dias_para_vencimiento",
+        "reprogramaciones",
+        "horas_capacitacion",
+        "asistencia_porcentaje",
+        "promedio_evaluaciones"
+    ],
+    "silhouette_score": 0.2262,
+    "grupos": [
+        {
+            "grupo": 0,
+            "perfil": "Atención prioritaria",
+            "cantidad": 9199,
+            "porcentaje": 46.0,
+            "promedios": {
+                "porcentaje_cumplimiento": 19.34,
+                "cursos_pendientes": 7.2,
+                "dias_para_vencimiento": 14.98,
+                "reprogramaciones": 2.02,
+                "horas_capacitacion": 8.08,
+                "asistencia_porcentaje": 75.39,
+                "promedio_evaluaciones": 74.75
+            }
+        },
+        {
+            "grupo": 1,
+            "perfil": "Requiere seguimiento",
+            "cantidad": 8452,
+            "porcentaje": 42.26,
+            "promedios": {
+                "porcentaje_cumplimiento": 68.73,
+                "cursos_pendientes": 2.82,
+                "dias_para_vencimiento": 14.91,
+                "reprogramaciones": 2.0,
+                "horas_capacitacion": 31.36,
+                "asistencia_porcentaje": 74.53,
+                "promedio_evaluaciones": 75.04
+            }
+        },
+        {
+            "grupo": 2,
+            "perfil": "Avance favorable",
+            "cantidad": 2349,
+            "porcentaje": 11.74,
+            "promedios": {
+                "porcentaje_cumplimiento": 100.0,
+                "cursos_pendientes": 0.0,
+                "dias_para_vencimiento": 999.0,
+                "reprogramaciones": 1.99,
+                "horas_capacitacion": 34.84,
+                "asistencia_porcentaje": 75.53,
+                "promedio_evaluaciones": 74.98
+            }
+        }
+    ]
+}

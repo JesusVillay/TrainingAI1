@@ -1,0 +1,67 @@
+{
+    "modelo": "Deep Learning",
+    "tensorflow": "2.22.0",
+    "registros_totales": 20000,
+    "registros_entrenamiento": 16000,
+    "registros_prueba": 4000,
+    "caracteristicas": [
+        "antiguedad_dias",
+        "cursos_asignados",
+        "cursos_completados",
+        "cursos_pendientes",
+        "porcentaje_cumplimiento",
+        "dias_para_vencimiento",
+        "reprogramaciones",
+        "horas_capacitacion",
+        "asistencia_porcentaje",
+        "promedio_evaluaciones"
+    ],
+    "epocas_ejecutadas": 58,
+    "accuracy": 0.78725,
+    "precision": 0.8979829325058185,
+    "recall": 0.7974509128487771,
+    "f1_score": 0.8447363619777413,
+    "auc_roc": 0.8611460623985937,
+    "auc_precision_recall": 0.9391502914460902,
+    "matriz_confusion": [
+        [
+            834,
+            263
+        ],
+        [
+            588,
+            2315
+        ]
+    ],
+    "reporte_clasificacion": {
+        "Riesgo bajo": {
+            "precision": 0.5864978902953587,
+            "recall": 0.7602552415679125,
+            "f1-score": 0.6621675267963477,
+            "support": 1097.0
+        },
+        "Riesgo alto": {
+            "precision": 0.8979829325058185,
+            "recall": 0.7974509128487771,
+            "f1-score": 0.8447363619777413,
+            "support": 2903.0
+        },
+        "accuracy": 0.78725,
+        "macro avg": {
+            "precision": 0.7422404114005886,
+            "recall": 0.7788530772083448,
+            "f1-score": 0.7534519443870444,
+            "support": 4000.0
+        },
+        "weighted avg": {
+            "precision": 0.8125581596795999,
+            "recall": 0.78725,
+            "f1-score": 0.794666858929244,
+            "support": 4000.0
+        }
+    },
+    "distribucion_original": {
+        "1": 14517,
+        "0": 5483
+    }
+}

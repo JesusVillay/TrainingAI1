@@ -1,0 +1,494 @@
+```django
+{% extends "dashboard/base.html" %}
+
+{% block title %}TrainingAI | Panel principal{% endblock %}
+{% block encabezado %}Panel principal{% endblock %}
+
+{% block extra_css %}
+.dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.section-title {
+    color: #263c59;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.section-description {
+    color: #8794a6;
+    font-size: 12px;
+    margin-top: -9px;
+    margin-bottom: 18px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+    background: white;
+    padding: 23px;
+    border-radius: 16px;
+    border: 1px solid #e9eef5;
+    box-shadow: 0 5px 20px rgba(23,43,77,.045);
+    transition: transform .25s, box-shadow .25s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 27px rgba(23,43,77,.09);
+}
+
+.card::after {
+    content: "";
+    position: absolute;
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    right: -30px;
+    top: -35px;
+    background: rgba(54,182,154,.07);
+}
+
+.card-indicator {
+    width: 42px;
+    height: 5px;
+    border-radius: 10px;
+    background: #36b69a;
+    margin-bottom: 20px;
+}
+
+.card:nth-child(2) .card-indicator { background: #548bd0; }
+.card:nth-child(3) .card-indicator { background: #8879b2; }
+.card:nth-child(4) .card-indicator { background: #e4a45e; }
+
+.card-label {
+    color: #8794a6;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.card-number {
+    font-size: 29px;
+    font-weight: 750;
+    color: #203b60;
+    letter-spacing: -.8px;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.panel {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid #e9eef5;
+    box-shadow: 0 5px 20px rgba(23,43,77,.045);
+    min-width: 0;
+}
+
+.panel h2 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    color: #263c59;
+}
+
+.metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 19px 0 10px;
+    font-size: 12px;
+}
+
+.metric span {
+    color: #66768a;
+    font-weight: 500;
+}
+
+.metric strong {
+    color: #263c59;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.bar {
+    height: 9px;
+    background: #edf1f6;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.fill {
+    height: 100%;
+    border-radius: 20px;
+}
+
+.green { background: linear-gradient(90deg, #35b69a, #58cdb0); }
+.red { background: linear-gradient(90deg, #df6670, #ed8990); }
+.blue { background: linear-gradient(90deg, #548bd0, #7eabe0); }
+.purple { background: linear-gradient(90deg, #8879b2, #aa9bcf); }
+
+.info-box {
+    padding: 17px 19px;
+    border-radius: 12px;
+    margin-bottom: 13px;
+    background: #f7f9fc;
+    border: 1px solid #edf1f6;
+    transition: background .2s;
+}
+
+.info-box:hover {
+    background: #f0f6f8;
+}
+
+.info-box span {
+    display: block;
+    color: #8492a4;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.info-box strong {
+    font-size: 23px;
+    font-weight: 750;
+    color: #263c59;
+}
+
+.small-info {
+    background: white;
+    border: 1px solid #e9eef5;
+    border-radius: 14px;
+    padding: 19px;
+    box-shadow: 0 4px 16px rgba(23,43,77,.035);
+}
+
+.small-info span {
+    display: block;
+    color: #8794a6;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.small-info strong {
+    display: block;
+    font-size: 23px;
+    color: #203b60;
+    font-weight: 750;
+}
+
+.small-info p {
+    color: #8794a6;
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+.status-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 15px;
+    background: #f7f9fc;
+    border: 1px solid #edf1f6;
+    border-radius: 11px;
+}
+
+.status-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #66768a;
+    font-size: 12px;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-item strong {
+    color: #263c59;
+    font-size: 13px;
+}
+
+.dot-green { background: #35b69a; }
+.dot-red { background: #df6670; }
+.dot-blue { background: #548bd0; }
+.dot-purple { background: #8879b2; }
+
+.notice {
+    padding: 20px;
+    background: #f0f6f8;
+    border: 1px solid #dcebf0;
+    border-radius: 14px;
+    color: #526b7c;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.notice strong {
+    display: block;
+    color: #263c59;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.footer {
+    margin-top: 8px;
+    padding: 20px 10px;
+    color: #9aa5b3;
+    font-size: 11px;
+    text-align: center;
+    border-top: 1px solid #e8edf3;
+}
+
+@media (max-width: 1150px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 850px) {
+    .content-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+    .cards, .info-grid { grid-template-columns: 1fr; }
+    .panel { padding: 19px; }
+}
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <!-- TARJETAS PRINCIPALES -->
+    <section>
+        <h2 class="section-title">Resumen general</h2>
+        <p class="section-description">
+            Indicadores generales de empleados, cursos y actividades de capacitación.
+        </p>
+
+        <div class="cards">
+            <div class="card">
+                <div class="card-indicator"></div>
+                <div class="card-label">Total de empleados</div>
+                <div class="card-number">{{ total_empleados|default:0 }}</div>
+            </div>
+
+            <div class="card">
+                <div class="card-indicator"></div>
+                <div class="card-label">Cursos registrados</div>
+                <div class="card-number">{{ total_cursos|default:0 }}</div>
+            </div>
+
+            <div class="card">
+                <div class="card-indicator"></div>
+                <div class="card-label">Capacitaciones asignadas</div>
+                <div class="card-number">{{ total_capacitaciones|default:0 }}</div>
+            </div>
+
+            <div class="card">
+                <div class="card-indicator"></div>
+                <div class="card-label">Evaluaciones realizadas</div>
+                <div class="card-number">{{ total_evaluaciones|default:0 }}</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEGUIMIENTO -->
+    <section>
+        <h2 class="section-title">Seguimiento de capacitación</h2>
+        <p class="section-description">
+            Estado actual de las actividades asignadas a los empleados.
+        </p>
+
+        <div class="content-grid">
+
+            <div class="panel">
+                <h2>Avance de las capacitaciones</h2>
+
+                <div class="metric">
+                    <span>Completadas</span>
+                    <strong>{{ capacitaciones_completadas|default:0 }} ({{ porcentaje_completadas|default:0 }}%)</strong>
+                </div>
+                <div class="bar">
+                    <div class="fill green" style="width: {{ porcentaje_completadas|default:0 }}%"></div>
+                </div>
+
+                <div class="metric">
+                    <span>Vencidas</span>
+                    <strong>{{ capacitaciones_vencidas|default:0 }} ({{ porcentaje_vencidas|default:0 }}%)</strong>
+                </div>
+                <div class="bar">
+                    <div class="fill red" style="width: {{ porcentaje_vencidas|default:0 }}%"></div>
+                </div>
+
+                <div class="metric">
+                    <span>En progreso</span>
+                    <strong>{{ capacitaciones_en_progreso|default:0 }} ({{ porcentaje_en_progreso|default:0 }}%)</strong>
+                </div>
+                <div class="bar">
+                    <div class="fill blue" style="width: {{ porcentaje_en_progreso|default:0 }}%"></div>
+                </div>
+
+                <div class="metric">
+                    <span>Pendientes</span>
+                    <strong>{{ capacitaciones_pendientes|default:0 }} ({{ porcentaje_pendientes|default:0 }}%)</strong>
+                </div>
+                <div class="bar">
+                    <div class="fill purple" style="width: {{ porcentaje_pendientes|default:0 }}%"></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Resumen de estados</h2>
+
+                <div class="status-list">
+                    <div class="status-item">
+                        <div class="status-name">
+                            <span class="status-dot dot-green"></span>
+                            Completadas
+                        </div>
+                        <strong>{{ capacitaciones_completadas|default:0 }}</strong>
+                    </div>
+
+                    <div class="status-item">
+                        <div class="status-name">
+                            <span class="status-dot dot-red"></span>
+                            Vencidas
+                        </div>
+                        <strong>{{ capacitaciones_vencidas|default:0 }}</strong>
+                    </div>
+
+                    <div class="status-item">
+                        <div class="status-name">
+                            <span class="status-dot dot-blue"></span>
+                            En progreso
+                        </div>
+                        <strong>{{ capacitaciones_en_progreso|default:0 }}</strong>
+                    </div>
+
+                    <div class="status-item">
+                        <div class="status-name">
+                            <span class="status-dot dot-purple"></span>
+                            Pendientes
+                        </div>
+                        <strong>{{ capacitaciones_pendientes|default:0 }}</strong>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- INDICADORES ADICIONALES -->
+    <section>
+        <h2 class="section-title">Indicadores de la plataforma</h2>
+        <p class="section-description">
+            Información complementaria para supervisar la actividad de capacitación.
+        </p>
+
+        <div class="info-grid">
+
+            <div class="small-info">
+                <span>Capacitaciones completadas</span>
+                <strong>{{ capacitaciones_completadas|default:0 }}</strong>
+                <p>Actividades finalizadas</p>
+            </div>
+
+            <div class="small-info">
+                <span>Capacitaciones vencidas</span>
+                <strong>{{ capacitaciones_vencidas|default:0 }}</strong>
+                <p>Actividades fuera de plazo</p>
+            </div>
+
+            <div class="small-info">
+                <span>Capacitaciones en progreso</span>
+                <strong>{{ capacitaciones_en_progreso|default:0 }}</strong>
+                <p>Actividades actualmente iniciadas</p>
+            </div>
+
+            <div class="small-info">
+                <span>Capacitaciones pendientes</span>
+                <strong>{{ capacitaciones_pendientes|default:0 }}</strong>
+                <p>Actividades por comenzar</p>
+            </div>
+
+            <div class="small-info">
+                <span>Total de evaluaciones</span>
+                <strong>{{ total_evaluaciones|default:0 }}</strong>
+                <p>Evaluaciones registradas</p>
+            </div>
+
+            <div class="small-info">
+                <span>Total de cursos</span>
+                <strong>{{ total_cursos|default:0 }}</strong>
+                <p>Cursos disponibles en el catálogo</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- INFORMACIÓN GENERAL -->
+    <section>
+        <h2 class="section-title">Información general del sistema</h2>
+
+        <div class="panel">
+            <h2>Gestión de capacitación</h2>
+
+            <p style="color:#66768a; font-size:13px; line-height:1.8; margin-bottom:16px;">
+                TrainingAI permite administrar la información de los empleados,
+                organizar los cursos disponibles, dar seguimiento a las
+                capacitaciones asignadas y consultar los resultados de las
+                evaluaciones.
+            </p>
+
+            <div class="notice">
+                <strong>Centro de seguimiento y administración</strong>
+                Desde el panel principal se pueden consultar los indicadores
+                generales de la plataforma. La información presentada depende
+                de los registros disponibles en la base de datos.
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        TrainingAI © 2026 | Plataforma inteligente de gestión y seguimiento de capacitación
+    </footer>
+
+</div>
+
+{% endblock %}
+```

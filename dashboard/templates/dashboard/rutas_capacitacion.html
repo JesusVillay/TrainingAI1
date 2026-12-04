@@ -1,0 +1,1480 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}TrainingAI | Plan de capacitación{% endblock %}
+{% block encabezado %}Plan de capacitación{% endblock %}
+
+{% block extra_css %}
+<style>
+    .rutas-container {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .hero-rutas {
+        padding: 30px;
+        border-radius: 18px;
+        color: white;
+        background: linear-gradient(120deg, #20384e, #376b78);
+    }
+
+    .hero-rutas h2 {
+        margin: 0 0 10px;
+        font-size: 25px;
+    }
+
+    .hero-rutas p {
+        margin: 0;
+        max-width: 850px;
+        color: #e1edf0;
+        line-height: 1.7;
+        font-size: 14px;
+    }
+
+    .panel {
+        background: white;
+        border: 1px solid #e6edf3;
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 5px 18px rgba(23, 43, 77, .04);
+    }
+
+    .panel-titulo {
+        color: #20384e;
+        font-size: 19px;
+        margin: 0 0 8px;
+    }
+
+    .panel-descripcion {
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0 0 22px;
+    }
+
+    .indicadores {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .indicador {
+        padding: 19px;
+        border: 1px solid #e6edf3;
+        border-radius: 13px;
+        background: white;
+        box-shadow: 0 5px 18px rgba(23, 43, 77, .035);
+    }
+
+    .indicador span {
+        display: block;
+        color: #718096;
+        font-size: 12px;
+        margin-bottom: 11px;
+    }
+
+    .indicador strong {
+        display: block;
+        color: #20384e;
+        font-size: 27px;
+        font-weight: 750;
+    }
+
+    .indicador small {
+        display: block;
+        color: #8a99a9;
+        font-size: 11px;
+        margin-top: 7px;
+    }
+
+    .indicador.verde {
+        border-bottom: 4px solid #438d7d;
+    }
+
+    .indicador.azul {
+        border-bottom: 4px solid #4385ad;
+    }
+
+    .indicador.morado {
+        border-bottom: 4px solid #8879b2;
+    }
+
+    .indicador.naranja {
+        border-bottom: 4px solid #d69a55;
+    }
+
+    .filtros {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr auto;
+        gap: 13px;
+        align-items: end;
+    }
+
+    .campo {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .campo label {
+        color: #40536a;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .campo input,
+    .campo select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px 14px;
+        border: 1px solid #d9e2ec;
+        border-radius: 9px;
+        background: white;
+        color: #263746;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .campo input:focus,
+    .campo select:focus {
+        border-color: #438d7d;
+        box-shadow: 0 0 0 3px rgba(67, 141, 125, .12);
+    }
+
+    .btn-principal {
+        border: none;
+        border-radius: 9px;
+        padding: 13px 19px;
+        background: #438d7d;
+        color: white;
+        font-weight: 700;
+        font-size: 12px;
+        cursor: pointer;
+        transition: .2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .btn-principal:hover {
+        background: #327464;
+        transform: translateY(-1px);
+    }
+
+    .btn-secundario {
+        background: #376b78;
+    }
+
+    .btn-secundario:hover {
+        background: #285663;
+    }
+
+    .btn-claro {
+        background: #edf3f6;
+        color: #40536a;
+    }
+
+    .btn-claro:hover {
+        background: #dfe9ee;
+    }
+
+    .tabla-contenedor {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .tabla-empleados {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 760px;
+    }
+
+    .tabla-empleados th {
+        padding: 14px 12px;
+        background: #f5f8fa;
+        color: #526579;
+        font-size: 11px;
+        text-align: left;
+        font-weight: 750;
+        border-bottom: 1px solid #e6edf3;
+        white-space: nowrap;
+    }
+
+    .tabla-empleados td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #edf1f4;
+        color: #40536a;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .tabla-empleados tr:hover td {
+        background: #fafcfd;
+    }
+
+    .empleado-nombre {
+        color: #20384e;
+        font-weight: 700;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .empleado-numero {
+        color: #8a99a9;
+        font-size: 10px;
+    }
+
+    .dato-numero {
+        color: #20384e;
+        font-weight: 750;
+        font-size: 14px;
+    }
+
+    .etiqueta-estado {
+        display: inline-block;
+        padding: 6px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .estado-activo {
+        color: #287461;
+        background: #e0f1eb;
+    }
+
+    .estado-pendiente {
+        color: #95621f;
+        background: #fff2dc;
+    }
+
+    .estado-sin-cursos {
+        color: #64748b;
+        background: #edf2f7;
+    }
+
+    .btn-tabla {
+        border: none;
+        padding: 9px 12px;
+        border-radius: 7px;
+        background: #e1f2ec;
+        color: #287461;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .btn-tabla:hover {
+        background: #cce9df;
+    }
+
+    .tabla-vacia {
+        padding: 30px 15px;
+        text-align: center;
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .paginacion {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    .paginacion-info {
+        color: #718096;
+        font-size: 12px;
+    }
+
+    .paginacion-botones {
+        display: flex;
+        gap: 7px;
+    }
+
+    .paginacion a {
+        padding: 8px 12px;
+        border-radius: 7px;
+        background: #edf3f6;
+        color: #40536a;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .paginacion a:hover {
+        background: #dce9ed;
+    }
+
+    .separador {
+        border: none;
+        border-top: 1px solid #edf1f4;
+        margin: 23px 0;
+    }
+
+    .empleado-panel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 18px;
+        border: 1px solid #dcece7;
+        border-radius: 12px;
+        background: #f4faf8;
+        margin-bottom: 22px;
+    }
+
+    .empleado-datos h4 {
+        color: #20384e;
+        margin: 0 0 6px;
+        font-size: 16px;
+    }
+
+    .empleado-datos p {
+        color: #718096;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .departamento-etiqueta {
+        display: inline-block;
+        padding: 8px 13px;
+        border-radius: 20px;
+        color: #287461;
+        background: #e0f1eb;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .categorias-info {
+        margin: 15px 0 20px;
+    }
+
+    .categorias-info strong {
+        display: block;
+        font-size: 12px;
+        color: #526579;
+        margin-bottom: 9px;
+    }
+
+    .etiquetas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .etiqueta {
+        padding: 6px 10px;
+        background: #edf3f6;
+        color: #526579;
+        border-radius: 6px;
+        font-size: 11px;
+    }
+
+    .formulario-curso {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .contador-cursos {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: #526579;
+        font-size: 12px;
+    }
+
+    .contador-cursos strong {
+        color: #287461;
+        font-size: 19px;
+    }
+
+    .mensaje {
+        padding: 15px 18px;
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .mensaje-error {
+        background: #fff1f0;
+        color: #a83232;
+        border: 1px solid #ffd8d5;
+    }
+
+    .mensaje-info {
+        background: #eef6fb;
+        color: #315b78;
+        border: 1px solid #d8e9f4;
+    }
+
+    .resultados-titulo {
+        margin-bottom: 20px;
+    }
+
+    .resultados-titulo h3 {
+        margin: 0 0 7px;
+        color: #20384e;
+        font-size: 20px;
+    }
+
+    .resultados-titulo p {
+        margin: 0;
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .objetivo-panel {
+        padding: 17px;
+        border-radius: 11px;
+        background: #f2f7fa;
+        border: 1px solid #e0eaf0;
+        margin-bottom: 20px;
+    }
+
+    .objetivo-panel span {
+        display: block;
+        color: #718096;
+        font-size: 11px;
+        margin-bottom: 6px;
+    }
+
+    .objetivo-panel strong {
+        color: #20384e;
+        font-size: 15px;
+    }
+
+    .rutas-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        align-items: start;
+    }
+
+    .ruta-card {
+        border: 1px solid #e3eaf0;
+        border-radius: 14px;
+        overflow: hidden;
+        background: white;
+    }
+
+    .ruta-card-header {
+        padding: 20px;
+        background: #f5f9f8;
+        border-top: 4px solid #438d7d;
+        border-bottom: 1px solid #e5edf2;
+    }
+
+    .ruta-card-header.optimizada {
+        background: #f7f5fb;
+        border-top-color: #8879b2;
+    }
+
+    .ruta-card-header h3 {
+        margin: 0 0 7px;
+        color: #20384e;
+        font-size: 17px;
+    }
+
+    .ruta-card-header p {
+        color: #718096;
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .ruta-card-contenido {
+        padding: 20px;
+    }
+
+    .metricas {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 21px;
+    }
+
+    .metrica {
+        padding: 13px;
+        border-radius: 9px;
+        background: #f6f9fb;
+    }
+
+    .metrica span {
+        display: block;
+        color: #718096;
+        font-size: 11px;
+        margin-bottom: 7px;
+    }
+
+    .metrica strong {
+        color: #20384e;
+        font-size: 21px;
+    }
+
+    .subtitulo-ruta {
+        color: #40536a;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .pasos {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .paso {
+        display: flex;
+        gap: 11px;
+        min-height: 75px;
+    }
+
+    .paso-indicador {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 29px;
+        flex-shrink: 0;
+    }
+
+    .paso-numero {
+        width: 29px;
+        height: 29px;
+        border-radius: 50%;
+        background: #e1f2ec;
+        color: #287461;
+        border: 2px solid #438d7d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .paso-linea {
+        flex: 1;
+        width: 2px;
+        min-height: 30px;
+        background: #cbded9;
+    }
+
+    .paso-contenido {
+        flex: 1;
+        min-width: 0;
+        padding: 12px;
+        margin-bottom: 11px;
+        border: 1px solid #e6edf3;
+        background: #f9fbfc;
+        border-radius: 9px;
+    }
+
+    .paso-contenido.objetivo {
+        border-color: #b9d9f4;
+        background: #f0f7fd;
+    }
+
+    .paso-contenido h4 {
+        color: #20384e;
+        font-size: 13px;
+        line-height: 1.5;
+        margin: 0 0 7px;
+    }
+
+    .paso-contenido p {
+        color: #718096;
+        font-size: 11px;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    .paso-etiqueta {
+        display: inline-block;
+        padding: 4px 7px;
+        margin-bottom: 7px;
+        border-radius: 5px;
+        background: #dceefa;
+        color: #28679b;
+        font-size: 9px;
+        font-weight: 700;
+    }
+
+    .paso-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 9px;
+    }
+
+    .paso-meta span {
+        padding: 5px 7px;
+        border-radius: 5px;
+        background: #edf3f6;
+        color: #526579;
+        font-size: 10px;
+    }
+
+    .ruta-vacia {
+        padding: 20px;
+        text-align: center;
+        border-radius: 9px;
+        background: #f5f9fb;
+        color: #526579;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .ruta-error {
+        padding: 15px;
+        border-radius: 9px;
+        background: #fff1f0;
+        border: 1px solid #ffd8d5;
+        color: #a83232;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .comparacion {
+        margin-top: 20px;
+        padding: 19px;
+        border-radius: 11px;
+        background: #f5f8fa;
+        border: 1px solid #e4ebef;
+    }
+
+    .comparacion h3 {
+        color: #20384e;
+        font-size: 15px;
+        margin: 0 0 8px;
+    }
+
+    .comparacion p {
+        color: #526579;
+        font-size: 12px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .nota {
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #edf3f6;
+        color: #526579;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .explicacion-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+
+    .explicacion {
+        padding: 17px;
+        background: #f7f9fb;
+        border: 1px solid #e6edf3;
+        border-radius: 10px;
+    }
+
+    .explicacion h4 {
+        color: #20384e;
+        font-size: 13px;
+        margin: 0 0 7px;
+    }
+
+    .explicacion p {
+        color: #718096;
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    @media(max-width: 1000px) {
+        .indicadores {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .rutas-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width: 700px) {
+        .filtros {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width: 600px) {
+        .panel {
+            padding: 18px;
+        }
+
+        .hero-rutas {
+            padding: 22px;
+        }
+
+        .hero-rutas h2 {
+            font-size: 21px;
+        }
+
+        .indicadores {
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .indicador {
+            padding: 14px;
+        }
+
+        .indicador strong {
+            font-size: 22px;
+        }
+
+        .explicacion-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .empleado-panel {
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="rutas-container">
+
+    <!-- ENCABEZADO -->
+    <section class="hero-rutas">
+        <h2>Plan de desarrollo y capacitación</h2>
+        <p>
+            Consulta el estado general de capacitación del personal.
+            El análisis considera el departamento, el historial de cursos
+            y los conocimientos previos necesarios para organizar propuestas
+            de formación.
+        </p>
+    </section>
+
+
+    <!-- INDICADORES GENERALES -->
+    <section class="indicadores">
+
+        <div class="indicador azul">
+            <span>Empleados registrados</span>
+            <strong>{{ total_empleados }}</strong>
+            <small>Personal incluido en el análisis</small>
+        </div>
+
+        <div class="indicador verde">
+            <span>Empleados con cursos disponibles</span>
+            <strong>{{ empleados_con_cursos }}</strong>
+            <small>Según la clasificación departamental</small>
+        </div>
+
+        <div class="indicador morado">
+            <span>Cursos pendientes</span>
+            <strong>{{ total_cursos_pendientes }}</strong>
+            <small>Asignaciones pendientes en el personal</small>
+        </div>
+
+        <div class="indicador naranja">
+            <span>Horas estimadas pendientes</span>
+            <strong>{{ total_horas_pendientes }}</strong>
+            <small>Horas acumuladas de capacitación</small>
+        </div>
+
+    </section>
+
+
+    <!-- LISTADO GENERAL -->
+    <section class="panel">
+
+        <h3 class="panel-titulo">Personal y estado de capacitación</h3>
+
+        <p class="panel-descripcion">
+            El listado reúne a los empleados registrados y presenta
+            un resumen de sus cursos completados, pendientes y horas estimadas.
+        </p>
+
+        <!-- FILTROS -->
+        <form method="GET" class="filtros">
+
+            <div class="campo">
+                <label for="buscar">Buscar empleado</label>
+                <input
+                    type="text"
+                    id="buscar"
+                    name="buscar"
+                    value="{{ busqueda_empleado }}"
+                    placeholder="Nombre o número de empleado"
+                >
+            </div>
+
+            <div class="campo">
+                <label for="departamento">Departamento</label>
+                <select id="departamento" name="departamento">
+                    <option value="">Todos los departamentos</option>
+
+                    {% for departamento in departamentos %}
+                        <option
+                            value="{{ departamento }}"
+                            {% if filtro_departamento == departamento %}selected{% endif %}
+                        >
+                            {{ departamento }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn-principal">
+                Aplicar filtros
+            </button>
+
+        </form>
+
+        <div class="separador"></div>
+
+        <div class="paginacion-info" style="margin-bottom: 13px;">
+            Empleados encontrados:
+            <strong>{{ total_empleados_filtrados }}</strong>
+        </div>
+
+        <!-- TABLA -->
+        <div class="tabla-contenedor">
+
+            <table class="tabla-empleados">
+
+                <thead>
+                    <tr>
+                        <th>Empleado</th>
+                        <th>Departamento</th>
+                        <th>Cursos completados</th>
+                        <th>Cursos pendientes</th>
+                        <th>Horas estimadas</th>
+                        <th>Estado</th>
+                        <th>Consulta</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for empleado_item in empleados %}
+
+                        <tr>
+
+                            <td>
+                                <span class="empleado-nombre">
+                                    {{ empleado_item.nombre|default:"Empleado registrado" }}
+                                </span>
+
+                                <span class="empleado-numero">
+                                    {{ empleado_item.numero_empleado }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ empleado_item.departamento|default:"Sin departamento" }}
+                            </td>
+
+                            <td>
+                                <span class="dato-numero">
+                                    {{ empleado_item.cursos_completados }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="dato-numero">
+                                    {{ empleado_item.cursos_pendientes }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="dato-numero">
+                                    {{ empleado_item.horas_pendientes }} h
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if not empleado_item.tiene_categorias %}
+                                    <span class="etiqueta-estado estado-sin-cursos">
+                                        Sin clasificación
+                                    </span>
+                                {% elif empleado_item.cursos_pendientes > 0 %}
+                                    <span class="etiqueta-estado estado-pendiente">
+                                        Pendiente
+                                    </span>
+                                {% else %}
+                                    <span class="etiqueta-estado estado-activo">
+                                        Sin pendientes
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <form method="POST">
+                                    {% csrf_token %}
+
+                                    <input
+                                        type="hidden"
+                                        name="empleado_id"
+                                        value="{{ empleado_item.numero_empleado }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="btn-tabla"
+                                    >
+                                        Consultar
+                                    </button>
+                                </form>
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="7">
+                                <div class="tabla-vacia">
+                                    No se encontraron empleados con los
+                                    criterios seleccionados.
+                                </div>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- PAGINACIÓN -->
+        {% if empleados_pagina.paginator.num_pages > 1 %}
+
+            <div class="paginacion">
+
+                <div class="paginacion-info">
+                    Página {{ empleados_pagina.number }}
+                    de {{ empleados_pagina.paginator.num_pages }}
+                </div>
+
+                <div class="paginacion-botones">
+
+                    {% if empleados_pagina.has_previous %}
+                        <a href="?departamento={{ filtro_departamento|urlencode }}&buscar={{ busqueda_empleado|urlencode }}&page={{ empleados_pagina.previous_page_number }}">
+                            Anterior
+                        </a>
+                    {% endif %}
+
+                    {% if empleados_pagina.has_next %}
+                        <a href="?departamento={{ filtro_departamento|urlencode }}&buscar={{ busqueda_empleado|urlencode }}&page={{ empleados_pagina.next_page_number }}">
+                            Siguiente
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- CONSULTA INDIVIDUAL -->
+    {% if empleado %}
+
+        <section class="panel">
+
+            <div class="resultados-titulo">
+                <h3>Plan individual de capacitación</h3>
+                <p>
+                    Información de capacitación y propuestas correspondientes
+                    al empleado seleccionado.
+                </p>
+            </div>
+
+            <div class="empleado-panel">
+
+                <div class="empleado-datos">
+                    <h4>
+                        {{ nombre_empleado|default:"Empleado registrado" }}
+                    </h4>
+
+                    <p>
+                        Registro: {{ empleado.numero_empleado }}
+
+                        {% if empleado.puesto %}
+                            | Puesto: {{ empleado.puesto }}
+                        {% endif %}
+                    </p>
+                </div>
+
+                <span class="departamento-etiqueta">
+                    {{ departamento_empleado }}
+                </span>
+
+            </div>
+
+
+            {% if categorias_departamento %}
+
+                <div class="categorias-info">
+
+                    <strong>
+                        Categorías relacionadas con el departamento
+                    </strong>
+
+                    <div class="etiquetas">
+                        {% for categoria in categorias_departamento %}
+                            <span class="etiqueta">{{ categoria }}</span>
+                        {% endfor %}
+                    </div>
+
+                </div>
+
+
+                <form method="POST" class="formulario-curso">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="empleado_id"
+                        value="{{ empleado_id }}"
+                    >
+
+                    <div class="contador-cursos">
+                        <strong>{{ cursos_departamento|length }}</strong>
+                        capacitaciones disponibles
+                    </div>
+
+                    <div class="campo">
+
+                        <label for="curso_id">
+                            Capacitación objetivo
+                        </label>
+
+                        <select
+                            id="curso_id"
+                            name="curso_id"
+                            required
+                        >
+
+                            <option value="">
+                                Seleccionar capacitación
+                            </option>
+
+                            {% for curso in cursos_departamento %}
+
+                                <option
+                                    value="{{ curso.curso_id }}"
+                                    {% if curso_seleccionado == curso.curso_id %}selected{% endif %}
+                                >
+                                    {{ curso.nombre }}
+                                    ({{ curso.duracion_horas }} h)
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn-principal btn-secundario"
+                    >
+                        Generar propuestas de capacitación
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <div class="mensaje mensaje-info">
+                    No hay categorías de capacitación configuradas
+                    para el departamento de este empleado.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+
+    <!-- MENSAJES -->
+    {% if mensaje_error %}
+
+        <div class="mensaje mensaje-error">
+            {{ mensaje_error }}
+        </div>
+
+    {% endif %}
+
+
+    <!-- RESULTADOS DE LAS SECUENCIAS -->
+    {% if resultado %}
+
+        <section class="panel">
+
+            <div class="resultados-titulo">
+                <h3>Propuestas de capacitación</h3>
+                <p>
+                    Las secuencias consideran los conocimientos previos
+                    y el historial de capacitación del empleado.
+                </p>
+            </div>
+
+            <div class="objetivo-panel">
+                <span>CAPACITACIÓN OBJETIVO</span>
+                <strong>{{ curso_objetivo.nombre }}</strong>
+            </div>
+
+
+            {% if resultado.objetivo_completado %}
+
+                <div class="ruta-vacia">
+                    <strong>Capacitación completada</strong>
+                    <p>{{ resultado.mensaje }}</p>
+                    El historial ya registra esta capacitación.
+                </div>
+
+            {% else %}
+
+                <div class="rutas-grid">
+
+                    <!-- PRIMERA PROPUESTA -->
+                    <article class="ruta-card">
+
+                        <div class="ruta-card-header">
+                            <h3>Secuencia de capacitación</h3>
+
+                            <p>
+                                Organiza los cursos de acuerdo con los
+                                conocimientos previos necesarios.
+                            </p>
+                        </div>
+
+                        <div class="ruta-card-contenido">
+
+                            {% if resultado.exito %}
+
+                                <div class="metricas">
+
+                                    <div class="metrica">
+                                        <span>Cursos por completar</span>
+                                        <strong>
+                                            {{ resultado.cantidad_pendientes }}
+                                        </strong>
+                                    </div>
+
+                                    <div class="metrica">
+                                        <span>Duración estimada</span>
+                                        <strong>
+                                            {{ resultado.duracion_total }} h
+                                        </strong>
+                                    </div>
+
+                                </div>
+
+                                <div class="subtitulo-ruta">
+                                    Secuencia propuesta
+                                </div>
+
+                                {% if ruta_visual %}
+
+                                    <div class="pasos">
+
+                                        {% for curso in ruta_visual %}
+
+                                            <div class="paso">
+
+                                                <div class="paso-indicador">
+
+                                                    <div class="paso-numero">
+                                                        {{ forloop.counter }}
+                                                    </div>
+
+                                                    {% if not forloop.last %}
+                                                        <div class="paso-linea"></div>
+                                                    {% endif %}
+
+                                                </div>
+
+                                                <div class="paso-contenido {% if curso.es_objetivo %}objetivo{% endif %}">
+
+                                                    {% if curso.es_objetivo %}
+                                                        <span class="paso-etiqueta">
+                                                            CAPACITACIÓN OBJETIVO
+                                                        </span>
+                                                    {% endif %}
+
+                                                    <h4>{{ curso.nombre }}</h4>
+
+                                                    <p>
+                                                        {{ curso.descripcion|default:"Descripción no disponible." }}
+                                                    </p>
+
+                                                    <div class="paso-meta">
+                                                        <span>{{ curso.categoria }}</span>
+                                                        <span>{{ curso.duracion_horas }} horas</span>
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                {% else %}
+
+                                    <div class="ruta-vacia">
+                                        No se requieren cursos adicionales.
+                                        El historial ya contempla los
+                                        conocimientos previos necesarios.
+                                    </div>
+
+                                {% endif %}
+
+                            {% else %}
+
+                                <div class="ruta-error">
+                                    <strong>No fue posible generar la secuencia.</strong>
+                                    <p>{{ resultado.mensaje }}</p>
+
+                                    {% if resultado.prerrequisitos_faltantes %}
+                                        Capacitaciones no encontradas:
+                                        {{ resultado.prerrequisitos_faltantes|join:", " }}
+                                    {% endif %}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- SEGUNDA PROPUESTA -->
+                    <article class="ruta-card">
+
+                        <div class="ruta-card-header optimizada">
+                            <h3>Secuencia por duración</h3>
+
+                            <p>
+                                Considera la duración acumulada de las
+                                capacitaciones para organizar una secuencia.
+                            </p>
+                        </div>
+
+                        <div class="ruta-card-contenido">
+
+                            {% if resultado_astar.exito %}
+
+                                <div class="metricas">
+
+                                    <div class="metrica">
+                                        <span>Cursos por completar</span>
+                                        <strong>
+                                            {{ resultado_astar.cantidad_pendientes }}
+                                        </strong>
+                                    </div>
+
+                                    <div class="metrica">
+                                        <span>Duración estimada</span>
+                                        <strong>
+                                            {{ resultado_astar.duracion_total }} h
+                                        </strong>
+                                    </div>
+
+                                </div>
+
+                                <div class="subtitulo-ruta">
+                                    Secuencia propuesta
+                                </div>
+
+                                {% if ruta_visual_astar %}
+
+                                    <div class="pasos">
+
+                                        {% for curso in ruta_visual_astar %}
+
+                                            <div class="paso">
+
+                                                <div class="paso-indicador">
+
+                                                    <div class="paso-numero">
+                                                        {{ forloop.counter }}
+                                                    </div>
+
+                                                    {% if not forloop.last %}
+                                                        <div class="paso-linea"></div>
+                                                    {% endif %}
+
+                                                </div>
+
+                                                <div class="paso-contenido {% if curso.es_objetivo %}objetivo{% endif %}">
+
+                                                    {% if curso.es_objetivo %}
+                                                        <span class="paso-etiqueta">
+                                                            CAPACITACIÓN OBJETIVO
+                                                        </span>
+                                                    {% endif %}
+
+                                                    <h4>{{ curso.nombre }}</h4>
+
+                                                    <p>
+                                                        {{ curso.descripcion|default:"Descripción no disponible." }}
+                                                    </p>
+
+                                                    <div class="paso-meta">
+                                                        <span>{{ curso.categoria }}</span>
+                                                        <span>{{ curso.duracion_horas }} horas</span>
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                {% else %}
+
+                                    <div class="ruta-vacia">
+                                        No se requieren cursos adicionales.
+                                        El historial ya contempla los
+                                        conocimientos previos necesarios.
+                                    </div>
+
+                                {% endif %}
+
+                            {% else %}
+
+                                <div class="ruta-error">
+                                    <strong>No fue posible generar la secuencia.</strong>
+                                    <p>{{ resultado_astar.mensaje }}</p>
+
+                                    {% if resultado_astar.prerrequisitos_faltantes %}
+                                        Capacitaciones no encontradas:
+                                        {{ resultado_astar.prerrequisitos_faltantes|join:", " }}
+                                    {% endif %}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+
+                {% if resultado.exito and resultado_astar.exito %}
+
+                    <div class="comparacion">
+
+                        <h3>Resumen de las propuestas</h3>
+
+                        <p>
+                            Ambas secuencias consideran las capacitaciones
+                            pendientes y respetan los conocimientos previos.
+                            La duración depende de los cursos necesarios
+                            para alcanzar el objetivo seleccionado.
+                        </p>
+
+                        {% if resultado.diferencia_horas == 0 %}
+
+                            <div class="nota">
+                                <strong>Duración equivalente:</strong>
+                                las dos propuestas contemplan el mismo
+                                número de horas de capacitación.
+                            </div>
+
+                        {% else %}
+
+                            <div class="nota">
+                                <strong>Diferencia de duración:</strong>
+                                {{ resultado.diferencia_horas }} horas
+                                entre las propuestas.
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+
+    <!-- INFORMACIÓN GENERAL -->
+    <section class="panel">
+
+        <h3 class="panel-titulo">
+            Planificación de capacitación
+        </h3>
+
+        <p class="panel-descripcion">
+            Las propuestas se elaboran considerando las necesidades
+            de formación y el avance registrado por cada empleado.
+        </p>
+
+        <div class="explicacion-grid">
+
+            <div class="explicacion">
+                <h4>Organización de cursos</h4>
+                <p>
+                    Las capacitaciones se organizan de acuerdo con sus
+                    conocimientos previos y la duración estimada.
+                </p>
+            </div>
+
+            <div class="explicacion">
+                <h4>Seguimiento del progreso</h4>
+                <p>
+                    Los cursos completados se identifican mediante
+                    el historial para evitar recomendaciones repetidas.
+                </p>
+            </div>
+
+        </div>
+
+        <p class="panel-descripcion" style="margin: 17px 0 0;">
+            La clasificación departamental permite presentar propuestas
+            relacionadas con las áreas de trabajo. Las horas mostradas
+            representan estimaciones calculadas a partir del catálogo
+            de cursos disponibles.
+        </p>
+
+    </section>
+
+</div>
+{% endblock %}

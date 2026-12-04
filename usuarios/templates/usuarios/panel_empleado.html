@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi panel | TrainingAI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fa;
+            color: #26364b;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 245px;
+            height: 100vh;
+            background: #172b4d;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 45px;
+        }
+
+        .brand span {
+            color: #48c6a8;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: #aab8cc;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 13px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: rgba(255,255,255,.08);
+        }
+
+        .menu-item.active {
+            background: #48c6a8;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 35px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 25px;
+            color: #172b4d;
+        }
+
+        .header p {
+            color: #7b8797;
+            margin-top: 7px;
+        }
+
+        .logout {
+            text-decoration: none;
+            color: white;
+            background: #a8444b;
+            padding: 11px 18px;
+            border-radius: 8px;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #254b68, #48a995);
+            padding: 30px;
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-size: 23px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            opacity: .9;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        .stat-card p {
+            color: #7b8797;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h3 {
+            font-size: 28px;
+            color: #172b4d;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 13px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 15px 12px;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 14px;
+        }
+
+        th {
+            color: #718096;
+            background: #f8fafc;
+        }
+
+        .estado {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .completada {
+            background: #d9f5e9;
+            color: #25845f;
+        }
+
+        .pendiente {
+            background: #fff0d5;
+            color: #a66b12;
+        }
+
+        .en_progreso {
+            background: #dcecff;
+            color: #326aab;
+        }
+
+        .vencida {
+            background: #ffe0e0;
+            color: #a8444b;
+        }
+
+        .barra {
+            width: 110px;
+            height: 8px;
+            background: #e8edf2;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .barra-progreso {
+            height: 100%;
+            background: #48c6a8;
+            border-radius: 10px;
+        }
+
+        .vacio {
+            padding: 30px;
+            text-align: center;
+            color: #8793a2;
+        }
+
+        @media(max-width: 750px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">Training<span>AI</span></div>
+
+        <div class="menu-title">Menú del empleado</div>
+
+        <a href="{% url 'panel_usuario' %}" class="menu-item active">
+            Mi panel
+        </a>
+
+        <a href="{% url 'cerrar_sesion' %}" class="menu-item">
+            Cerrar sesión
+        </a>
+    </aside>
+
+    <main class="main">
+
+        <header class="header">
+            <div>
+                <h1>Mi panel de capacitación</h1>
+                <p>Consulta tus cursos y el avance de tu formación.</p>
+            </div>
+
+            <a href="{% url 'cerrar_sesion' %}" class="logout">
+                Cerrar sesión
+            </a>
+        </header>
+
+        <section class="welcome">
+            <h2>¡Bienvenido/a, {{ empleado.nombre }}!</h2>
+            <p>
+                Número de empleado:
+                {{ empleado.numero_empleado }}
+            </p>
+            <p>
+                Departamento: {{ empleado.departamento|default:"No registrado" }}
+                | Puesto: {{ empleado.puesto|default:"No registrado" }}
+            </p>
+        </section>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Capacitaciones asignadas</p>
+                <h3>{{ total_capacitaciones }}</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>Capacitaciones completadas</p>
+                <h3>{{ completadas }}</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>Capacitaciones pendientes</p>
+                <h3>{{ pendientes }}</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>Capacitaciones en progreso</p>
+                <h3>{{ en_progreso }}</h3>
+            </div>
+
+        </section>
+
+        <section class="section">
+
+            <h2>Mis capacitaciones</h2>
+
+            {% if capacitaciones %}
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Curso</th>
+                                <th>Estado</th>
+                                <th>Avance</th>
+                                <th>Fecha de asignación</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for capacitacion in capacitaciones %}
+                                <tr>
+                                    <td>
+                                        {{ capacitacion.nombre_curso|default:capacitacion.curso_id }}
+                                    </td>
+
+                                    <td>
+                                        <span class="estado {{ capacitacion.estado }}">
+                                            {{ capacitacion.estado|default:"Sin estado" }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="barra">
+                                            <div
+                                                class="barra-progreso"
+                                                style="width: {{ capacitacion.porcentaje_avance|default:0 }}%;"
+                                            ></div>
+                                        </div>
+                                        {{ capacitacion.porcentaje_avance|default:0 }}%
+                                    </td>
+
+                                    <td>
+                                        {{ capacitacion.fecha_asignacion|default:"No disponible" }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="vacio">
+                    <p>Aún no tienes capacitaciones asignadas.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+    "algoritmo": "PCA",
+    "total_registros": 20000,
+    "numero_variables_originales": 10,
+    "numero_componentes": 2,
+    "varianza_componente_1": 0.325942,
+    "varianza_componente_2": 0.179028,
+    "varianza_acumulada": 0.50497,
+    "varianza_acumulada_porcentaje": 50.5,
+    "grupos_kmeans": 3,
+    "variables_utilizadas": [
+        "antiguedad_dias",
+        "cursos_asignados",
+        "cursos_completados",
+        "cursos_pendientes",
+        "porcentaje_cumplimiento",
+        "dias_para_vencimiento",
+        "reprogramaciones",
+        "horas_capacitacion",
+        "asistencia_porcentaje",
+        "promedio_evaluaciones"
+    ]
+}

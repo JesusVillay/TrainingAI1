@@ -1,0 +1,387 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}TrainingAI | Administración{% endblock %}</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            color: #263746;
+        }
+
+        .layout {
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 250px;
+            background: #172b4d;
+            color: white;
+            padding: 25px 16px;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .brand {
+            padding: 5px 12px 28px;
+            border-bottom: 1px solid rgba(255,255,255,.12);
+        }
+
+        .brand h2 {
+            font-size: 23px;
+            color: white;
+            margin-bottom: 6px;
+        }
+
+        .brand span {
+            font-size: 12px;
+            color: #aebed2;
+        }
+
+        .menu {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            color: #d5dfed;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .menu a:hover {
+            background: rgba(255,255,255,.09);
+            color: white;
+        }
+
+        .menu a.activo {
+            background: #48c6a8;
+            color: #172b4d;
+            font-weight: bold;
+        }
+
+        .menu-icon {
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        /* Grupo de capacitaciones */
+        .menu-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        /* Submenú */
+        .menu-submenu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: 32px;
+            padding: 11px 12px;
+            color: #aebed2;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 12px;
+            transition: .2s;
+        }
+
+        .menu-submenu:hover {
+            background: rgba(255,255,255,.09);
+            color: white;
+        }
+
+        .menu-submenu.activo {
+            background: #48c6a8;
+            color: #172b4d;
+            font-weight: bold;
+        }
+
+        .submenu-punto {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,.12);
+        }
+
+        .sidebar-footer a {
+            display: block;
+            padding: 12px 14px;
+            color: #ffcccc;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .sidebar-footer a:hover {
+            background: rgba(255,255,255,.09);
+        }
+
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 72px;
+            background: white;
+            border-bottom: 1px solid #e8edf3;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            position: sticky;
+            top: 0;
+            z-index: 500;
+        }
+
+        .topbar h3 {
+            font-size: 17px;
+            color: #172b4d;
+        }
+
+        .admin-info {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .admin-info strong {
+            color: #172b4d;
+        }
+
+        .contenido {
+            padding: 30px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .menu-toggle {
+            display: none;
+            border: none;
+            background: #172b4d;
+            color: white;
+            padding: 9px 12px;
+            border-radius: 7px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+            }
+
+            .sidebar.abierto {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .sidebar-overlay.visible {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,.35);
+                z-index: 900;
+            }
+
+            .topbar {
+                padding: 0 16px;
+            }
+
+            .contenido {
+                padding: 18px;
+            }
+        }
+
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <h2>TrainingAI</h2>
+            <span>Sistema de capacitación inteligente</span>
+        </div>
+
+        <nav class="menu">
+
+            <a href="{% url 'inicio' %}"
+               class="{% if request.resolver_match.url_name == 'inicio' %}activo{% endif %}">
+                <span class="menu-icon">⌂</span>
+                Panel principal
+            </a>
+
+            <a href="{% url 'empleados' %}"
+               class="{% if request.resolver_match.url_name == 'empleados' or request.resolver_match.url_name == 'detalle_empleado' %}activo{% endif %}">
+                <span class="menu-icon">♧</span>
+                Empleados
+            </a>
+
+            <a href="{% url 'cursos' %}"
+               class="{% if request.resolver_match.url_name == 'cursos' %}activo{% endif %}">
+                <span class="menu-icon">▤</span>
+                Cursos
+            </a>
+
+            <!-- Capacitaciones y su submenú -->
+            <div class="menu-group">
+
+                <a href="{% url 'capacitaciones' %}"
+                   class="{% if request.resolver_match.url_name == 'capacitaciones' %}activo{% endif %}">
+                    <span class="menu-icon">▣</span>
+                    Capacitaciones
+                </a>
+
+                <a href="{% url 'rutas_capacitacion' %}"
+                   class="menu-submenu {% if request.resolver_match.url_name == 'rutas_capacitacion' %}activo{% endif %}">
+                    <span class="submenu-punto"></span>
+                    Rutas de capacitación
+                </a>
+
+                <a href="{% url 'optimizacion_calendario' %}"
+                   class="menu-submenu {% if request.resolver_match.url_name == 'optimizacion_calendario' %}activo{% endif %}">
+                    <span class="submenu-punto"></span>
+                    Optimización del calendario
+                </a>
+
+            </div>
+
+            <a href="{% url 'evaluaciones' %}"
+               class="{% if request.resolver_match.url_name == 'evaluaciones' %}activo{% endif %}">
+                <span class="menu-icon">▥</span>
+                Evaluaciones
+            </a>
+
+            <a href="{% url 'analisis_ia' %}"
+               class="{% if request.resolver_match.url_name == 'analisis_ia' %}activo{% endif %}">
+                <span class="menu-icon">⌁</span>
+                Análisis inteligente de capacitación
+            </a>
+
+            <a href="{% url 'configuracion' %}"
+               class="{% if request.resolver_match.url_name == 'configuracion' %}activo{% endif %}">
+                <span class="menu-icon">⚙</span>
+                Configuración
+            </a>
+
+            <a href="{% url 'administracion_usuarios' %}"
+               class="{% if request.resolver_match.url_name == 'administracion_usuarios' %}activo{% endif %}">
+                <span class="menu-icon">♙</span>
+                Administración de usuarios
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{% url 'cerrar_sesion' %}">
+                ← Cerrar sesión
+            </a>
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <button class="menu-toggle" id="menuToggle" type="button"
+                    aria-label="Abrir menú">
+                ☰
+            </button>
+
+            <h3>{% block encabezado %}Panel de administración{% endblock %}</h3>
+
+            <div class="admin-info">
+                Administrador: <strong>{{ request.user.username }}</strong>
+            </div>
+
+        </header>
+
+        <section class="contenido">
+            {% block content %}{% endblock %}
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    const sidebar = document.getElementById("sidebar");
+    const toggle = document.getElementById("menuToggle");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    function cerrarMenu() {
+        sidebar.classList.remove("abierto");
+        overlay.classList.remove("visible");
+    }
+
+    toggle.addEventListener("click", function () {
+        sidebar.classList.toggle("abierto");
+        overlay.classList.toggle("visible");
+    });
+
+    overlay.addEventListener("click", cerrarMenu);
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

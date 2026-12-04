@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detalle del empleado | TrainingAI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f7;
+            color: #263746;
+        }
+
+        .contenedor {
+            max-width: 1250px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .subtitulo {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .boton {
+            background: #3F7183;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .boton:hover {
+            background: #315d6c;
+        }
+
+        .tarjeta {
+            background: white;
+            border-radius: 13px;
+            padding: 25px;
+            margin-bottom: 23px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        h2 {
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        .datos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 24px;
+        }
+
+        .dato small {
+            display: block;
+            color: #718096;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .dato strong {
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .estadisticas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 17px;
+            margin-bottom: 23px;
+        }
+
+        .estadistica {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        .estadistica p {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 13px;
+        }
+
+        .estadistica strong {
+            font-size: 29px;
+            color: #3F7183;
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 680px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px 12px;
+            border-bottom: 1px solid #edf0f2;
+            font-size: 13px;
+        }
+
+        th {
+            color: #718096;
+            background: #f8fafb;
+            font-weight: 600;
+        }
+
+        td {
+            color: #34495e;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .completada, .aprobado {
+            background: #e1f4eb;
+            color: #26734d;
+        }
+
+        .pendiente {
+            background: #fff3d9;
+            color: #946200;
+        }
+
+        .vencida, .reprobado {
+            background: #fce6e6;
+            color: #a8444b;
+        }
+
+        .en_progreso {
+            background: #e4efff;
+            color: #37649b;
+        }
+
+        .vacio {
+            color: #718096;
+            font-size: 14px;
+            padding: 15px 0;
+        }
+
+        .pie {
+            text-align: center;
+            color: #8996a3;
+            font-size: 12px;
+            padding: 15px;
+        }
+
+        @media(max-width: 600px) {
+            .contenedor {
+                padding: 16px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <header class="encabezado">
+        <div>
+            <h1>Detalle del empleado</h1>
+            <p class="subtitulo">
+                Información general y seguimiento de capacitación
+            </p>
+        </div>
+
+        <a href="{% url 'empleados' %}" class="boton">
+            ← Regresar a empleados
+        </a>
+    </header>
+
+    <section class="tarjeta">
+
+        <h2>Información general</h2>
+
+        <div class="datos">
+
+            <div class="dato">
+                <small>Número de empleado</small>
+                <strong>{{ empleado.numero_empleado }}</strong>
+            </div>
+
+            <div class="dato">
+                <small>Nombre completo</small>
+                <strong>{{ empleado.nombre }} {{ empleado.apellido|default:"" }}</strong>
+            </div>
+
+            <div class="dato">
+                <small>Departamento</small>
+                <strong>{{ empleado.departamento|default:"No disponible" }}</strong>
+            </div>
+
+            <div class="dato">
+                <small>Puesto</small>
+                <strong>{{ empleado.puesto|default:"No disponible" }}</strong>
+            </div>
+
+            <div class="dato">
+                <small>Antigüedad</small>
+                <strong>{{ empleado.antiguedad_dias|default:0 }} días</strong>
+            </div>
+
+            <div class="dato">
+                <small>Fecha de ingreso</small>
+                <strong>{{ empleado.fecha_ingreso|date:"d/m/Y"|default:"No disponible" }}</strong>
+            </div>
+
+            <div class="dato">
+                <small>Estado</small>
+                <strong>{{ empleado.estado|default:"No disponible"|title }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="estadisticas">
+
+        <div class="estadistica">
+            <p>Capacitaciones asignadas</p>
+            <strong>{{ total_capacitaciones }}</strong>
+        </div>
+
+        <div class="estadistica">
+            <p>Capacitaciones completadas</p>
+            <strong>{{ completadas }}</strong>
+        </div>
+
+        <div class="estadistica">
+            <p>Capacitaciones pendientes</p>
+            <strong>{{ pendientes }}</strong>
+        </div>
+
+        <div class="estadistica">
+            <p>Capacitaciones vencidas</p>
+            <strong>{{ vencidas }}</strong>
+        </div>
+
+        <div class="estadistica">
+            <p>Evaluaciones realizadas</p>
+            <strong>{{ total_evaluaciones }}</strong>
+        </div>
+
+    </section>
+
+    <section class="tarjeta">
+
+        <h2>Capacitaciones asignadas</h2>
+
+        {% if capacitaciones %}
+
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Curso</th>
+                        <th>Categoría</th>
+                        <th>Fecha de asignación</th>
+                        <th>Fecha límite</th>
+                        <th>Avance</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for c in capacitaciones %}
+                    <tr>
+                        <td>
+                            {{ c.curso.nombre|default:c.curso_id }}
+                        </td>
+
+                        <td>
+                            {{ c.curso.categoria|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ c.fecha_asignacion|date:"d/m/Y"|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ c.fecha_limite|date:"d/m/Y"|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ c.porcentaje_avance|default:0 }}%
+                        </td>
+
+                        <td>
+                            <span class="estado {{ c.estado }}">
+                                {{ c.estado|default:"Sin estado" }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <p class="vacio">
+            Este empleado no tiene capacitaciones registradas.
+        </p>
+
+        {% endif %}
+
+    </section>
+
+    <section class="tarjeta">
+
+        <h2>Historial de evaluaciones</h2>
+
+        {% if evaluaciones %}
+
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Curso</th>
+                        <th>Calificación</th>
+                        <th>Intentos</th>
+                        <th>Fecha de evaluación</th>
+                        <th>Resultado</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for e in evaluaciones %}
+                    <tr>
+                        <td>
+                            {{ e.curso.nombre|default:e.curso_id }}
+                        </td>
+
+                        <td>
+                            {{ e.calificacion|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ e.intentos|default:0 }}
+                        </td>
+
+                        <td>
+                            {{ e.fecha_evaluacion|date:"d/m/Y"|default:"-" }}
+                        </td>
+
+                        <td>
+                            <span class="estado {{ e.resultado }}">
+                                {{ e.resultado|default:"Sin resultado" }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <p class="vacio">
+            Este empleado no tiene evaluaciones registradas.
+        </p>
+
+        {% endif %}
+
+    </section>
+
+    <footer class="pie">
+        TrainingAI | Sistema de gestión de capacitación empresarial
+    </footer>
+
+</div>
+
+</body>
+</html>

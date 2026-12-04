@@ -1,0 +1,286 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}TrainingAI | Administración de usuarios{% endblock %}
+{% block encabezado %}Administración de usuarios{% endblock %}
+
+{% block extra_css %}
+.usuarios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.usuario-card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.05);
+}
+
+.usuario-card h3 {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.usuario-card strong {
+    font-size: 27px;
+    color: #172b4d;
+}
+
+.panel-usuarios {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.05);
+}
+
+.filtros {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.filtros input,
+.filtros select {
+    padding: 11px;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.filtros input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filtros button {
+    padding: 11px 20px;
+    background: #172b4d;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.tabla-contenedor {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 13px;
+}
+
+th {
+    color: #64748b;
+    background: #f8fafc;
+}
+
+.estado {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.estado-pendiente {
+    background: #fff2d6;
+    color: #9a6700;
+}
+
+.estado-actualizada {
+    background: #dff7ec;
+    color: #18794e;
+}
+
+.estado-desactivada {
+    background: #fee2e2;
+    color: #b42318;
+}
+
+.paginacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 22px;
+    font-size: 13px;
+}
+
+.paginacion a {
+    color: #172b4d;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+@media(max-width: 600px) {
+    .panel-usuarios {
+        padding: 15px;
+    }
+}
+{% endblock %}
+
+{% block content %}
+
+<div class="usuarios-grid">
+
+    <div class="usuario-card">
+        <h3>Total de cuentas</h3>
+        <strong>{{ total_cuentas }}</strong>
+    </div>
+
+    <div class="usuario-card">
+        <h3>Cambio de contraseña pendiente</h3>
+        <strong>{{ cambios_pendientes }}</strong>
+    </div>
+
+    <div class="usuario-card">
+        <h3>Contraseñas actualizadas</h3>
+        <strong>{{ contrasenas_actualizadas }}</strong>
+    </div>
+
+    <div class="usuario-card">
+        <h3>Cuentas desactivadas</h3>
+        <strong>{{ cuentas_desactivadas }}</strong>
+    </div>
+
+</div>
+
+<div class="panel-usuarios">
+
+    <form method="GET" class="filtros">
+
+        <input
+            type="text"
+            name="buscar"
+            placeholder="Buscar por número de empleado..."
+            value="{{ busqueda }}"
+        >
+
+        <select name="estado">
+            <option value="">Todos los estados</option>
+
+            <option value="pendiente"
+                {% if estado == "pendiente" %}selected{% endif %}>
+                Cambio pendiente
+            </option>
+
+            <option value="actualizada"
+                {% if estado == "actualizada" %}selected{% endif %}>
+                Contraseña actualizada
+            </option>
+
+            <option value="desactivada"
+                {% if estado == "desactivada" %}selected{% endif %}>
+                Cuenta desactivada
+            </option>
+        </select>
+
+        <button type="submit">Buscar</button>
+
+    </form>
+
+    <div class="tabla-contenedor">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Número de empleado</th>
+                    <th>Usuario</th>
+                    <th>Fecha de registro</th>
+                    <th>Estado de contraseña</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for perfil in pagina %}
+
+                <tr>
+
+                    <td>{{ perfil.numero_empleado }}</td>
+
+                    <td>{{ perfil.usuario.username }}</td>
+
+                    <td>
+                        {{ perfil.fecha_creacion|date:"d/m/Y H:i" }}
+                    </td>
+
+                    <td>
+
+                        {% if not perfil.usuario.is_active %}
+
+                            <span class="estado estado-desactivada">
+                                Cuenta desactivada
+                            </span>
+
+                        {% elif perfil.debe_cambiar_password %}
+
+                            <span class="estado estado-pendiente">
+                                Cambio pendiente
+                            </span>
+
+                        {% else %}
+
+                            <span class="estado estado-actualizada">
+                                Contraseña actualizada
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4">
+                        No se encontraron cuentas de empleados.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="paginacion">
+
+        {% if pagina.has_previous %}
+            <a href="?buscar={{ busqueda|urlencode }}&estado={{ estado }}&page={{ pagina.previous_page_number }}">
+                Anterior
+            </a>
+        {% endif %}
+
+        <span>
+            Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+        </span>
+
+        {% if pagina.has_next %}
+            <a href="?buscar={{ busqueda|urlencode }}&estado={{ estado }}&page={{ pagina.next_page_number }}">
+                Siguiente
+            </a>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
